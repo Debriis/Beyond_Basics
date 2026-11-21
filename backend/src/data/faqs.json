@@ -1,0 +1,42 @@
+[
+  {
+    "id": "1",
+    "question": "What is an NFC card?",
+    "answer": "An NFC card contains a chip that can share a configured destination when tapped with a compatible, NFC-enabled phone. It can also include a QR code."
+  },
+  {
+    "id": "2",
+    "question": "How does an NFC stand work?",
+    "answer": "Place the stand on your counter. Customers can tap with a compatible phone or scan its QR code to open your configured destination."
+  },
+  {
+    "id": "3",
+    "question": "Can I customize the QR code?",
+    "answer": "Yes. Share your intended destination and branding with us so we can confirm the right layout and customization."
+  },
+  {
+    "id": "4",
+    "question": "Can customers scan the QR code without NFC?",
+    "answer": "Yes. QR scanning works independently of NFC, using a phone camera or QR scanner that supports it."
+  },
+  {
+    "id": "5",
+    "question": "What can I link to my NFC product?",
+    "answer": "Examples include Google Reviews, Instagram, WhatsApp, a payment destination, your website, or a business profile. Each destination needs appropriate configuration; behavior depends on the destination service and device."
+  },
+  {
+    "id": "6",
+    "question": "How much does an additional QR code cost?",
+    "answer": "Additional QR codes cost ₹50–₹100 each, depending on the product and customization requirements. Ask for a final quote."
+  },
+  {
+    "id": "7",
+    "question": "How do I place an order?",
+    "answer": "Build your inquiry, copy the details, and message Beyond Basic on Instagram. WhatsApp is available when a business number is configured. We confirm final prices and ordering details directly."
+  },
+  {
+    "id": "8",
+    "question": "Can I get a custom design?",
+    "answer": "Yes. Tell us your business name, brand direction, and ideas in the customization notes. We will discuss the design possibilities with you."
+  }
+]

@@ -1,0 +1,14 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
+const routes = require('./routes/catalog');
+const { notFound, errorHandler } = require('./middleware/errors');
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: (process.env.FRONTEND_URL || 'http://localhost:5173,http://127.0.0.1:5173').split(',').map(s => s.trim()) }));
+app.use(express.json({ limit: '16kb' }));
+app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false }), routes);
+app.use(notFound);
+app.use(errorHandler);
+module.exports = app;

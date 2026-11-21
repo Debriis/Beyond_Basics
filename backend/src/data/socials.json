@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Beyond Basic",
+    "handle": "@beyondbasic.af",
+    "url": "https://www.instagram.com/beyondbasic.af/",
+    "platform": "Instagram",
+    "color": "yellow"
+  },
+  {
+    "name": "The person",
+    "handle": "@_ig_introvert_",
+    "url": "https://www.instagram.com/_ig_introvert_/",
+    "platform": "Instagram",
+    "color": "pink"
+  },
+  {
+    "name": "The creative side",
+    "handle": "@beyondmridul",
+    "url": "https://www.instagram.com/beyondmridul/",
+    "platform": "Instagram",
+    "color": "mint"
+  },
+  {
+    "name": "In motion",
+    "handle": "@mridulsharma22",
+    "url": "https://www.youtube.com/@mridulsharma22",
+    "platform": "YouTube",
+    "color": "blue"
+  }
+]

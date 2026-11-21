@@ -1,0 +1,18 @@
+[
+  {
+    "id": "identity-study",
+    "name": "A little less ordinary.",
+    "category": "Brand identity / Demo concept",
+    "description": "An illustrative exploration of expressive typography and a confident visual identity. Demo project — client work coming soon.",
+    "demo": true,
+    "color": "pink"
+  },
+  {
+    "id": "connection-study",
+    "name": "Made to connect.",
+    "category": "Product design / Demo concept",
+    "description": "An illustrative digital connection concept for a modern business. Demo project — client work coming soon.",
+    "demo": true,
+    "color": "blue"
+  }
+]

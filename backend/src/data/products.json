@@ -1,0 +1,155 @@
+[
+  {
+    "images": [
+      "/products/card.svg"
+    ],
+    "customizationOptions": {
+      "additionalQrPrice": {
+        "min": 50,
+        "max": 100
+      },
+      "destinations": [
+        "Google Reviews",
+        "Instagram",
+        "WhatsApp",
+        "Payments",
+        "Website",
+        "Business profile"
+      ]
+    },
+    "inquiryAvailability": true,
+    "id": "premium-nfc-card",
+    "slug": "premium-nfc-card",
+    "name": "Premium NFC Card",
+    "category": "NFC Business Cards",
+    "description": "Premium NFC cards designed to help your customers connect with your business instantly through a tap or QR scan.",
+    "features": [
+      "Built-in NFC chip",
+      "QR code scanning",
+      "Custom business connectivity",
+      "Premium design",
+      "Easy sharing",
+      "Multiple destination options"
+    ],
+    "specifications": {},
+    "variants": [
+      {
+        "id": "one-qr",
+        "name": "1 QR Code",
+        "price": 350
+      },
+      {
+        "id": "two-qr",
+        "name": "2 QR Codes",
+        "price": 400
+      }
+    ],
+    "price": {
+      "currency": "INR",
+      "min": 350,
+      "max": 400
+    },
+    "cta": "Customize Your NFC Card"
+  },
+  {
+    "images": [
+      "/products/slanted.svg"
+    ],
+    "customizationOptions": {
+      "additionalQrPrice": {
+        "min": 50,
+        "max": 100
+      },
+      "destinations": [
+        "Google Reviews",
+        "Instagram",
+        "WhatsApp",
+        "Payments",
+        "Website",
+        "Business profile"
+      ]
+    },
+    "inquiryAvailability": true,
+    "id": "slanted-acrylic-stand",
+    "slug": "slanted-acrylic-stand",
+    "name": "Slanted Acrylic Stand",
+    "category": "Acrylic NFC Stands",
+    "description": "A sleek slanted acrylic NFC stand, made for effortless connections at your counter.",
+    "features": [
+      "Strong and durable quality",
+      "Sleek slanted design",
+      "Built-in NFC chip",
+      "QR code support",
+      "Premium finish"
+    ],
+    "specifications": {
+      "size": "4 × 6 inches",
+      "thickness": "3mm"
+    },
+    "variants": [
+      {
+        "id": "standard",
+        "name": "Standard · 4 × 6 inches",
+        "price": null
+      }
+    ],
+    "price": {
+      "currency": "INR",
+      "min": null,
+      "max": null
+    },
+    "cta": "Enquire About This Stand"
+  },
+  {
+    "images": [
+      "/products/luxury.svg"
+    ],
+    "customizationOptions": {
+      "additionalQrPrice": {
+        "min": 50,
+        "max": 100
+      },
+      "destinations": [
+        "Google Reviews",
+        "Instagram",
+        "WhatsApp",
+        "Payments",
+        "Website",
+        "Business profile"
+      ]
+    },
+    "inquiryAvailability": true,
+    "id": "luxury-t-stand",
+    "slug": "luxury-t-stand",
+    "name": "Luxury T-Shaped Stand",
+    "category": "Luxury NFC Stands",
+    "description": "A premium T-shaped acrylic NFC stand designed to elevate the way customers interact with your business.",
+    "features": [
+      "Heavy-duty premium quality",
+      "Elegant golden edge strips",
+      "Strong and sturdy T-shaped design",
+      "Luxurious finish",
+      "Built-in NFC chip",
+      "QR code scanning"
+    ],
+    "specifications": {},
+    "variants": [
+      {
+        "id": "single",
+        "name": "Single-Sided (1 QR)",
+        "price": 900
+      },
+      {
+        "id": "double",
+        "name": "Double-Sided",
+        "price": 1100
+      }
+    ],
+    "price": {
+      "currency": "INR",
+      "min": 900,
+      "max": 1100
+    },
+    "cta": "Customize Your Luxury Stand"
+  }
+]
