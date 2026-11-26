@@ -1,26 +1,31 @@
-# Creative direction / Beyond Basic
+# Beyond Basic design and implementation
 
-## System
+This is an in-place redesign of the existing React/Vite app. The Express API, source catalog, prices, customization utility, product mockups, FAQ/archive panels, and outbound inquiry behavior are retained.
 
-Five main experiences: hero, connection, collection, philosophy, person/contact. Near-black `#0B0B0B`, charcoal `#171717`, ivory `#F3F0E9`, muted `#999999`, and sparing champagne `#D8B56A`. Typography is limited to Anton and DM Sans. No scrapbook styling, handwritten labels, stickers, looping floats, or preloader.
+## Visual system
 
-## Reference study
+Deep black #080808, white #f5f5f5, neutral charcoal, thin gray outlines, and white pill CTAs. Anton provides editorial headings; DM Sans handles body and interface text. Body copy is 16px and form controls remain at least 16px to avoid mobile input zoom. Product illustrations retain scaled miniature lettering. Gold is retained on the luxury stand because it is an actual product feature.
 
-https://www.enigmascult.com/ was inspected in a browser. The inspected opening used a central visual composition, sparse utility navigation, editorial typography, and image-led storytelling. Scroll inspection showed horizontal movement between manifesto compositions. These observations informed scene scale, negative space, and pacing. Its code, assets, exact layouts, branding, and unobserved animations were not reused.
+The existing hero has a lightweight SVG chrome sculpture behind its NFC card. It uses gradients rather than a WebGL renderer or large image textures. No new runtime dependencies were added. The earlier reference image was not available in this chat; the implementation follows the user's written visual brief.
 
-## Four signature moments
+## Responsive behavior
 
-1. Hero: a short GSAP entrance reveals masked lines and resolves the product into position. No loading delay.
-2. Connection: GSAP ScrollTrigger moves a card toward a phone, pulses a signal, and reveals an example destination. Desktop uses a CSS sticky scene with native scrolling, without a GSAP pin or scroll lock. Mobile uses an ordinary vertically scrolling scene. A manual replay and reset remain available. The destination options are previews, not real NFC actions or payments.
-3. Collection: three alternating editorial showcases reveal the object and accompanying details. Variants use a brief Motion opacity transition, disabled for reduced motion. Specs expand inline; product zoom uses a native modal dialog.
-4. Footer: oversized typography resolves with scroll. Other page content is static, avoiding repeated fade-up patterns.
+The base CSS is the phone layout, with refinements at 600px and 901px. Hero artwork gets its own mobile composition; showcases stack image before copy. Service cards form a vertical composition on phones. Trust/delivery cards become a split layout on tablets. Forms use one column on narrow screens. The native dialog mobile menu includes staggered entrance/exit, focus containment, Escape support, scroll locking, and focus restoration.
 
-Lenis is connected to the GSAP ticker and ScrollTrigger; it ignores modal scrolling and is destroyed during cleanup. Reduced motion removes scroll choreography and leaves all essential controls available.
+The new Services section describes capabilities already represented in the catalog: artwork customization, NFC/QR setup, and business destinations. The 50+ businesses and Pan-India delivery details come from the user's redesign brief. No testimonials, client logos, specific delivery timelines, or additional service prices were invented.
 
-## Retained functionality
+## Motion and performance
 
-Product information, prices, profile, projects, socials, categories, and FAQs still come from the existing Express API through the typed Axios service. The inquiry panel preserves known base prices, unknown prices, per-QR ranges, destination selection, business name, notes, message preview, clipboard copy, and validated WhatsApp fallback to Instagram. FAQs and the creative archive are available as panel views. Nothing sends an order or processes a payment.
+GSAP handles masked hero text, the chrome orbit, product reveals, the manifesto, service entrances, delivery parallax, the business counter, and footer typography. Hero pointer movement and magnetic CTAs are restricted to a fine desktop pointer. The orbit pauses outside the hero. Native scrolling is retained on phones/tablets; Lenis runs only on desktop and pauses while a dialog is open. CSS handles button/card interactions and price changes, avoiding the former Motion bundle for a single price fade.
 
-## Assets required
+Reduced motion is handled by GSAP media contexts and a CSS override. Media changes and unmounting clean up animation contexts, listeners, observers, and Lenis. The NFC demonstration is explicitly controlled by mobile users. Desktop scroll choreography yields to manual replay/reset so scrolling cannot undo a reset.
 
-All product objects are explicitly labeled design mockups. Replace them with approved Beyond Basic product photographs when supplied. Mridul's introduction remains marked as a draft until approved. The archive concepts remain labeled demonstrations. The slanted stand base price and optional business WhatsApp number remain unconfirmed.
+## Integration
+
+All catalog data still comes through the existing Axios service. The default is same-origin /api; hosted deployments can set VITE_API_URL to their existing API. A same-origin production host must proxy /api to Express. No route was removed. #services, #delivery and #contact are additional anchors.
+
+Product customization still includes variants, QR counts, destination, business name, notes, estimates, message preview, clipboard copy, and the validated WhatsApp/Instagram fallback. Service Explore controls reveal details and an Instagram inquiry CTA. No order, payment, or message is submitted automatically.
+
+## Remaining client content
+
+Existing product mockups, draft biography notice, illustrative archive concepts, unconfirmed stand pricing, and optional business WhatsApp number are preserved. Approved photographs and biography can replace the labeled draft material later.

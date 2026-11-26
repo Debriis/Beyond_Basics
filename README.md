@@ -66,5 +66,5 @@ Set `WHATSAPP_NUMBER` in `backend/.env` to a confirmed international number with
 
 ## Production
 
-Run `npm run build` in frontend and serve `frontend/dist` using an HTTPS static host. Run `npm start` in backend with a process manager and production `FRONTEND_URL`. The browser needs a publicly reachable HTTPS API URL in `VITE_API_URL`; localhost defaults are for local development. The MVP is intentionally a single page with expandable product specifications, zoom dialogs, and an inquiry panel, so no server-side SPA routing rewrite is required. Google Fonts require a network connection; system fallbacks remain available.
+Run `npm run build` in frontend and serve `frontend/dist` using an HTTPS static host. Run `npm start` in backend with a process manager and production `FRONTEND_URL`. The frontend defaults to same-origin `/api`; configure a reverse proxy to Express or set `VITE_API_URL` to your publicly reachable HTTPS API before building. The site remains a single page with expandable product specifications, zoom dialogs, services, and an inquiry panel, so no server-side SPA routing rewrite is required. Google Fonts require a network connection; system fallbacks remain available. See `frontend/DESIGN.md` and `frontend/qa/verification.md` for the redesign and verification notes.
 

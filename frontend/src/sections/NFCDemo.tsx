@@ -24,10 +24,15 @@ export function NFCDemo() {
 
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
-    media.add({ desktop: '(min-width: 800px)', mobile: '(max-width: 799px)', reduced: '(prefers-reduced-motion: reduce)' }, context => {
+    media.add({ desktop: '(min-width: 901px)', mobile: '(max-width: 900px)', reduced: '(prefers-reduced-motion: reduce)' }, context => {
       const reduced = context.conditions?.reduced
       const desktop = context.conditions?.desktop
-      if (reduced) return
+      // Touch users control the demo explicitly. Manual replay also takes over
+      // from desktop scroll choreography, so reset cannot be undone by scrolling.
+      replay.current?.kill()
+      setPlaying(false)
+      setConnected(false)
+      if (reduced || !desktop) return
       const root = scope.current!
       sequence.current = gsap.timeline({ scrollTrigger: {
         trigger: root, start: desktop ? 'top top' : 'top 25%', end: desktop ? 'bottom bottom' : 'bottom 60%', scrub: .7,
@@ -48,6 +53,8 @@ export function NFCDemo() {
     if (playing) return
     const root = scope.current!
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    sequence.current?.scrollTrigger?.disable(false)
+    sequence.current?.pause()
     if (reduced) { setConnected(true); return }
     setPlaying(true)
     replay.current?.kill()
@@ -59,6 +66,8 @@ export function NFCDemo() {
   }
 
   function reset() {
+    sequence.current?.scrollTrigger?.disable(false)
+    sequence.current?.pause()
     replay.current?.kill()
     setPlaying(false)
     setConnected(false)

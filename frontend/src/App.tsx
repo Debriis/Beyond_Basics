@@ -9,6 +9,7 @@ import { Customization } from './sections/Customization'
 import { Manifesto } from './sections/Manifesto'
 import { Contact } from './sections/Contact'
 import { FAQ } from './sections/FAQ'
+import { Services } from './sections/Services'
 import { loadCatalog } from './services/api'
 import { useAnimations } from './hooks/useAnimations'
 import type { CatalogData } from './types'
@@ -53,6 +54,7 @@ export default function App() {
           <h2>{error ? 'Awaiting connection.' : 'Opening the collection.'}</h2>
           {error && <><p>The catalog API is unavailable. Please retry or contact us directly.</p><button className="text-button" onClick={() => { setError(false); setAttempt(value => value + 1) }}>Retry connection ↗</button><a href="https://www.instagram.com/beyondbasic.af/" target="_blank" rel="noopener noreferrer">Enquire on Instagram ↗</a></>}
         </section>}
+      <Services />
       <Manifesto />
       <Contact profile={data?.profile} socials={data?.socials || []} onInquiry={() => inquire()} onFAQ={() => setView('faq')} onArchive={() => setView('archive')} />
     </main>

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ArrowUpRight, Plus, X } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
 import type { Product } from '../types'
 import { ProductVisual } from '../components/products/ProductVisual'
 import { Dialog } from '../components/ui/Dialog'
@@ -10,7 +9,6 @@ import { money } from '../utils/inquiry'
 function Showcase({ product, index, onCustomize }: { product: Product; index: number; onCustomize: (id: string, variant?: string) => void }) {
   const [variant, setVariant] = useState(product.variants[0])
   const [zoom, setZoom] = useState(false)
-  const reduce = useReducedMotion()
   const titles = [['PREMIUM', 'NFC CARD.'], ['SLANTED', 'ACRYLIC STAND.'], ['LUXURY', 'T–STAND.']]
   return <article className={`showcase showcase-${index + 1}`}>
     <div className="showcase-visual-wrap">
@@ -22,13 +20,14 @@ function Showcase({ product, index, onCustomize }: { product: Product; index: nu
     </div>
     <div className="showcase-copy">
       <span className="eyebrow">0{index + 1} / {product.category.toUpperCase()}</span>
-      <h3>{titles[index][0]}<br/><span>{titles[index][1]}</span></h3>
+      <h3>{titles[index]?.[0] || product.name}<br/><span>{titles[index]?.[1]}</span></h3>
       
       <p className="product-description">{product.description}</p>
       <div className="product-essentials">{index === 0 ? <span>Built-in NFC · Custom QR · Your brand</span> : index === 1 ? <span>4 × 6 inches · 3mm acrylic · Slanted profile</span> : <span>Golden edge strips · T-shaped profile · Premium acrylic</span>}</div>
       <div className="variant-options" role="group" aria-label={`${product.name} variants`}>{product.variants.map(option => <button key={option.id} aria-pressed={variant.id === option.id} onClick={() => setVariant(option)}>{option.name}<span>{option.price === null ? 'Quote on request' : money(option.price)}</span></button>)}</div>
-      <motion.p className="selected-price" key={variant.id} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .2 }}>{variant.price === null ? 'Contact for pricing' : money(variant.price)}<span>{variant.price === null ? 'FINAL PRICE ON INQUIRY' : 'BASE PRICE / INR'}</span></motion.p>
+      <p className="selected-price" key={variant.id} aria-live="polite">{variant.price === null ? 'Contact for pricing' : money(variant.price)}<span>{variant.price === null ? 'FINAL PRICE ON INQUIRY' : 'BASE PRICE / INR'}</span></p>
       <button className="primary-link" onClick={() => onCustomize(product.id, variant.id)}><span>{product.cta}</span><ArrowUpRight size={18}/></button>
+      <a className="product-dm" href="https://www.instagram.com/beyondbasic.af/" target="_blank" rel="noopener noreferrer">DM for prices & product advice</a>
       <details className="specifications"><summary>Details & specifications <Plus size={13}/></summary><ul>{product.features.map(feature => <li key={feature}>{feature}</li>)}{Object.entries(product.specifications).map(([key, value]) => <li key={key}>{key}: {value}</li>)}</ul><p>Destinations require appropriate configuration. Additional QR codes cost ₹50–₹100 each. Final artwork and pricing confirmed on inquiry.</p></details>
     </div>
     {zoom && <Dialog className="zoom-dialog" label={`${product.name} mockup`} onClose={() => setZoom(false)}><button autoFocus className="close-button zoom-close" onClick={() => setZoom(false)} aria-label="Close enlarged mockup"><X/></button><ProductVisual kind={productKind(product.id)}/><p>Design mockup. Product photographs and final artwork to be supplied.</p></Dialog>}
