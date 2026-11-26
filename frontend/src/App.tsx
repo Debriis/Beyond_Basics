@@ -1,27 +1,23 @@
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/layout/Navbar'
-import { Dialog } from './components/ui/Dialog'
-import { Hero } from './sections/Hero'
-import { ProductCatalog } from './sections/ProductCatalog'
-import { NFCDemo } from './sections/NFCDemo'
-import { Customization } from './sections/Customization'
-import { Manifesto } from './sections/Manifesto'
-import { Contact } from './sections/Contact'
-import { FAQ } from './sections/FAQ'
-import { Services } from './sections/Services'
+import { Footer } from './components/layout/Footer'
+import { HomePage } from './pages/HomePage'
+import { ProductsPage, ProductDetailPage } from './pages/ProductsPage'
+import { StudioPage, InquiryPage, FAQPage, WorkPage, ServicesPage, ExperiencePage, NotFoundPage } from './pages/InformationPages'
 import { loadCatalog } from './services/api'
-import { useAnimations } from './hooks/useAnimations'
 import type { CatalogData } from './types'
+import { CartProvider } from './context/CartContext'
+import { CartPage, CheckoutPage, BulkOrderPage } from './pages/OrderPages'
+import { usePageMotion } from './hooks/usePageMotion'
 
-type View = 'inquiry' | 'faq' | 'archive' | null
-
-export default function App() {
+function Site() {
   const [data, setData] = useState<CatalogData | null>(null)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [view, setView] = useState<View>(null)
-  const [selection, setSelection] = useState({ product: 'premium-nfc-card', variant: 'one-qr' })
+  const location = useLocation()
+  const ready=Boolean(data)
+  usePageMotion(location.pathname, ready)
 
   useEffect(() => {
     let active = true
@@ -30,44 +26,42 @@ export default function App() {
     return () => { active = false }
   }, [attempt])
 
-  useAnimations(Boolean(data))
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (location.hash) {
+      const id = requestAnimationFrame(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView())
+      return () => cancelAnimationFrame(id)
+    }
+  }, [location.pathname, location.hash, ready])
 
-  function select(id: string, variant?: string) {
-    const product = data?.products.find(item => item.id === id)
-    setSelection({ product: id, variant: variant || product?.variants[0].id || '' })
-  }
-
-  function inquire(id?: string, variant?: string) {
-    if (id) select(id, variant)
-    setView('inquiry')
-  }
-
+  const retry = () => { setError(false); setAttempt(value => value + 1) }
+  const status = { data, error, retry }
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <Navbar onInquiry={() => inquire()} />
-    <main id="main">
-      <Hero />
-      <NFCDemo />
-      {data ? <ProductCatalog products={data.products} onCustomize={inquire} /> :
-        <section id="products" className="api-status" role="status">
-          <p className="eyebrow">THE COLLECTION</p>
-          <h2>{error ? 'Awaiting connection.' : 'Opening the collection.'}</h2>
-          {error && <><p>The catalog API is unavailable. Please retry or contact us directly.</p><button className="text-button" onClick={() => { setError(false); setAttempt(value => value + 1) }}>Retry connection ↗</button><a href="https://www.instagram.com/beyondbasic.af/" target="_blank" rel="noopener noreferrer">Enquire on Instagram ↗</a></>}
-        </section>}
-      <Services />
-      <Manifesto />
-      <Contact profile={data?.profile} socials={data?.socials || []} onInquiry={() => inquire()} onFAQ={() => setView('faq')} onArchive={() => setView('archive')} />
+    <Navbar/>
+    <main id="main" tabIndex={-1}>
+      <Routes>
+        <Route path="/" element={<HomePage/>}/>
+        <Route path="/products" element={<ProductsPage {...status}/>}/>
+        <Route path="/products/:slug" element={<ProductDetailPage key={location.pathname} {...status}/>}/>
+        <Route path="/services" element={<ServicesPage/>}/>
+        <Route path="/experience" element={<ExperiencePage/>}/>
+        <Route path="/studio" element={<StudioPage {...status}/>}/>
+        <Route path="/contact" element={<Navigate to="/studio#connect" replace/>}/>
+        <Route path="/cart" element={<CartPage {...status}/>}/>
+        <Route path="/checkout" element={<CheckoutPage {...status}/>}/>
+        <Route path="/bulk-order" element={<BulkOrderPage {...status}/>}/>
+        <Route path="/inquiry" element={<InquiryPage {...status}/>}/>
+        <Route path="/faq" element={<FAQPage {...status}/>}/>
+        <Route path="/work" element={<WorkPage {...status}/>}/>
+        <Route path="*" element={<NotFoundPage/>}/>
+      </Routes>
     </main>
-    {view && <Dialog label={view === 'inquiry' ? 'Create your product inquiry' : view === 'faq' ? 'Frequently asked questions' : 'Creative archive'} className="detail-sheet" onClose={() => setView(null)}>
-      <div className="sheet-header"><span className="wordmark">BEYOND BASIC®</span><button autoFocus aria-label="Close panel" className="close-button" onClick={() => setView(null)}><X size={22}/></button></div>
-      <div className="sheet-body">
-        <nav className="sheet-nav" aria-label="Explore more">{(['inquiry', 'faq', 'archive'] as const).map(item => <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item === 'inquiry' ? 'Your inquiry' : item === 'faq' ? 'Questions' : 'Creative archive'}</button>)}</nav>
-        {data ? <>
-          <div hidden={view !== 'inquiry'}><Customization products={data.products} profile={data.profile} selection={selection} onSelection={select}/></div>
-          {view === 'faq' && <FAQ items={data.faqs}/>}
-          {view === 'archive' && <div className="archive"><p className="eyebrow">MRIDUL SHARMA / SELECTED EXPLORATIONS</p><h2>Work in progress.</h2><p>Independent concepts. A space for the ideas behind the studio.</p>{data.projects.map((project, index) => <details key={project.id}><summary><span>0{index + 1}</span><h3>{project.name}</h3><span>+</span></summary><p>{project.description}</p><small>{project.category} · Illustrative demo, not commissioned client work.</small></details>)}</div>}
-        </> : <div className="api-status"><h2>Let’s connect directly.</h2><p>The catalog is unavailable right now.</p><a className="text-button" href="https://www.instagram.com/beyondbasic.af/" target="_blank" rel="noopener noreferrer">Message Beyond Basic ↗</a></div>}
-      </div>
-    </Dialog>}
+    <Footer/>
   </>
 }
+
+export default function App() {
+  return <BrowserRouter><CartProvider><Site/></CartProvider></BrowserRouter>
+}
+

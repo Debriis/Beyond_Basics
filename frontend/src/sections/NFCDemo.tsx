@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Wifi, RotateCcw } from 'lucide-react'
+import { Check, Wifi } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ProductVisual } from '../components/products/ProductVisual'
@@ -79,20 +79,20 @@ export function NFCDemo() {
 
   return <section className="experience" id="experience" ref={scope} aria-labelledby="experience-heading">
     <div className="experience-sticky">
-      <div className="section-meta"><span>01 / THE CONNECTION</span><span>SCROLL TO EXPERIENCE</span></div>
+
       <div className="experience-layout">
-        <div className="experience-copy"><span className="eyebrow">LESS FRICTION. MORE POSSIBILITY.</span><h2 id="experience-heading">ONE TAP.<br/><span>A WORLD</span><br/>OPENS.</h2><p>From something you hold<br/>to someone you connect with.</p><div className="demo-controls"><button className="text-button" onClick={simulate} disabled={playing}>{playing ? 'Connecting…' : connected ? 'Replay the tap' : 'Simulate a tap'}<ArrowUpRight size={15}/></button><button className="reset-demo" onClick={reset} aria-label="Reset NFC simulation"><RotateCcw size={14}/></button></div><small>VISUAL SIMULATION / NO REAL NFC OR PAYMENTS</small></div>
+        <div className="experience-copy"><h2 id="experience-heading">ONE TAP.<br/><span>A WORLD</span><br/>OPENS.</h2><p>From something you hold<br/>to someone you connect with.</p><div className="demo-controls"><button className="text-button" onClick={simulate} disabled={playing}>{playing ? 'Connecting…' : connected ? 'Replay the tap' : 'Simulate a tap'}</button><button className="reset-demo" onClick={reset} aria-label="Reset NFC simulation">Reset</button></div><p className="simulation-label">Visual simulation · No real NFC or payments</p></div>
         <div className="demo-scene">
           <div className="demo-card"><ProductVisual/></div><div className="signal"><i/><i/><i/></div>
           <div className="phone"><div className="phone-hardware"><span>9:41</span><Wifi size={12}/></div><div className="phone-island"/>
-            <div className="phone-idle" aria-hidden={connected}><Wifi size={26}/><p>Ready to connect.</p><span>A NEW INTRODUCTION AWAITS</span></div>
+            <div className="phone-idle" aria-hidden={connected}><Wifi size={26}/><p>Ready to connect.</p></div>
             <div className={`phone-destination ${connected ? 'is-connected' : ''}`} aria-hidden={!connected}>
-              <div className="connection-notice"><Check size={12}/> CONNECTION SIMULATED</div><div className="sample-logo">E<span>.</span></div><small>EXAMPLE BUSINESS</small><h3>Everyday Studio</h3><p>Considered design. Lasting impressions.</p><div className="destination-content" key={destination}><span>{current.name}</span><h4>{current.title}</h4><p>{current.copy}</p><div>{current.action}<ArrowUpRight size={12}/></div></div><small>DESTINATION PREVIEW ONLY</small>
+              <div className="connection-notice"><Check size={12}/> CONNECTION SIMULATED</div><div className="sample-logo">E<span>.</span></div><h3>Everyday Studio</h3><p>Considered design. Lasting impressions.</p><div className="destination-content" key={destination}><span>{current.name}</span><h4>{current.title}</h4><p>{current.copy}</p><div>{current.action}</div></div>
             </div><div className="phone-home"/>
-          </div><span className="demo-caption">TAP. SCAN. CONNECT.</span>
+          </div>
         </div>
       </div>
-      <div className="experience-bottom"><div className="destination-tabs" role="group" aria-label="Example destinations">{destinations.map((item, index) => <button key={item.name} aria-pressed={destination === index} onClick={() => setDestination(index)}>{item.name}</button>)}</div><span aria-live="polite">{connected ? 'CONNECTED / EXAMPLE PROFILE' : 'NFC + QR / CONFIGURED FOR YOU'}</span></div>
+      <div className="experience-bottom"><div className="destination-tabs" role="group" aria-label="Example destinations">{destinations.map((item, index) => <button key={item.name} aria-pressed={destination === index} onClick={() => setDestination(index)}>{item.name}</button>)}</div></div>
       <div className="experience-endline"/>
     </div>
   </section>

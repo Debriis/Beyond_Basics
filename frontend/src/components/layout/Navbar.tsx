@@ -1,66 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
-import { gsap } from 'gsap'
+import { NavLink, Link } from 'react-router-dom'
+import { ShoppingBag } from 'lucide-react'
+import gsap from 'gsap'
+import { useCart } from '../../context/useCart'
 
-const links = [['Products', '#products'], ['Services', '#services'], ['The studio', '#about'], ['Contact', '#contact']]
+const links = [['Products', '/products'], ['Services', '/services'], ['The studio', '/studio']]
 
-export function Navbar({ onInquiry }: { onInquiry: () => void }) {
+export function Navbar() {
+  const {count}=useCart()
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
-  const closing = useRef(false)
-  const animation = useRef<gsap.core.Timeline | null>(null)
-
-  function close(after?: () => void) {
-    if (closing.current) return
-    closing.current = true
-    const finish = () => {
-      dialog.current?.close()
-      setOpen(false)
-      closing.current = false
-      toggle.current?.focus({ preventScroll: true })
-      after?.()
-    }
-    animation.current?.kill()
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish()
-    else animation.current = gsap.timeline({ onComplete: finish }).to(dialog.current, { opacity: 0, y: -16, duration: .22, ease: 'power2.in' })
-  }
 
   useEffect(() => {
     if (!open) return
     const panel = dialog.current!
-    panel.showModal()
+    const toggleButton = toggle.current
     const overflow = document.body.style.overflow
+    panel.showModal()
+    const animation=window.matchMedia('(prefers-reduced-motion: reduce)').matches?null:gsap.fromTo(panel.querySelectorAll('.mobile-nav-link'),{y:40,opacity:0},{y:0,opacity:1,duration:.6,stagger:.06,ease:'power3.out',clearProps:'all'})
     document.body.style.overflow = 'hidden'
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      animation.current = gsap.timeline()
-        .fromTo(panel, { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: .35 })
-        .fromTo(panel.querySelectorAll('.mobile-nav-link'), { y: 55, opacity: 0, rotate: 3 }, { y: 0, opacity: 1, rotate: 0, duration: .55, stagger: .07, ease: 'power3.out' }, .1)
-    } else gsap.set(panel, { clearProps: 'all' })
     const desktop = window.matchMedia('(min-width: 901px)')
-    const handleResize = () => { if (desktop.matches) close() }
-    desktop.addEventListener('change', handleResize)
+    const resize = () => { if (desktop.matches) setOpen(false) }
+    desktop.addEventListener('change', resize)
     return () => {
-      animation.current?.kill()
+      animation?.revert()
       panel.close()
       document.body.style.overflow = overflow
-      desktop.removeEventListener('change', handleResize)
+      toggleButton?.focus({ preventScroll: true })
+      desktop.removeEventListener('change', resize)
     }
   }, [open])
+
   return <header className="navbar">
-    <a className="wordmark" href="#home" aria-label="Beyond Basic home">BEYOND BASIC<span>®</span></a>
-    <span className="nav-edition">INDEPENDENT DESIGN STUDIO / INDIA</span>
+    <Link className="wordmark" to="/" aria-label="Beyond Basic home">BEYOND BASIC<span>®</span></Link>
     <nav aria-label="Main navigation" className="nav-links">
-      {links.slice(0, 3).map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-      <button className="nav-cta" onClick={onInquiry}>Let’s talk <ArrowUpRight size={16}/></button>
+      {links.map(([label, to]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+      <Link className="nav-cart" to="/cart" aria-label={`Cart, ${count} items`}><ShoppingBag size={18}/><span>{count}</span></Link>
+      <Link className="nav-cta" to="/bulk-order">Bulk order </Link>
     </nav>
+    <Link className="mobile-cart" to="/cart" aria-label={`Cart, ${count} items`}><ShoppingBag size={19}/><span>{count}</span></Link>
     <button ref={toggle} className="menu-button" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}><span>Menu</span><span className="hamburger"><i/><i/></span></button>
-    <dialog ref={dialog} id="mobile-menu" className="mobile-menu" aria-label="Main navigation" data-lenis-prevent onCancel={event => { event.preventDefault(); close() }}>
-      <div className="mobile-menu-top"><span className="wordmark">BEYOND BASIC®</span><button autoFocus className="menu-button is-open" aria-label="Close menu" onClick={() => close()}><span>Close</span><span className="hamburger"><i/><i/></span></button></div>
-      <p className="eyebrow">SOMETHING BEYOND ORDINARY.</p>
-      <nav aria-label="Mobile navigation">{links.map(([label, href]) => <a className="mobile-nav-link" key={href} href={href} onClick={event => { event.preventDefault(); close(() => { window.location.hash = href }) }}>{label}<ArrowUpRight aria-hidden="true"/></a>)}</nav>
-      <button className="solid-button" onClick={() => close(onInquiry)}>Let’s make an impression <ArrowUpRight size={20}/></button>
-      <div className="mobile-menu-foot"><span>DESIGNED IN INDIA.</span><a href="https://www.instagram.com/beyondbasic.af/" target="_blank" rel="noopener noreferrer">@beyondbasic.af</a></div>
+    <dialog ref={dialog} id="mobile-menu" className="mobile-menu" aria-label="Main navigation" data-lenis-prevent onCancel={() => setOpen(false)}>
+      <div className="mobile-menu-top"><span className="wordmark">BEYOND BASIC®</span><button autoFocus className="menu-button is-open" aria-label="Close menu" onClick={() => setOpen(false)}><span>Close</span><span className="hamburger"><i/><i/></span></button></div>
+      <nav aria-label="Mobile navigation">{[['Home', '/'], ...links, ['Cart', '/cart']].map(([label, to]) => <NavLink className="mobile-nav-link" key={to} to={to} onClick={() => setOpen(false)}>{label}</NavLink>)}</nav>
+      <Link className="solid-button" to="/bulk-order" onClick={() => setOpen(false)}>Bulk order </Link>
     </dialog>
   </header>
 }

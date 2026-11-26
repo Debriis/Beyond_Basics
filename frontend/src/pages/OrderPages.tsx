@@ -1,0 +1,60 @@
+import { Link, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Trash2, Check } from 'lucide-react'
+import { useCart } from '../context/useCart'
+import { cartEstimate, cartKey, makeOrderMessage, orderUrl, resolveCart } from '../utils/order'
+import type { Customer } from '../utils/order'
+import { money } from '../utils/inquiry'
+import type { DataPageProps } from './ProductsPage'
+import { CatalogStatus } from './ProductsPage'
+import { usePageTitle } from '../hooks/usePageTitle'
+
+function EmptyCart() { return <div className="empty-cart"><h2>Your next connection<br/>starts here.</h2><p>Your cart is empty. Choose a card or stand to begin.</p><Link className="primary-link" to="/products">Explore products </Link></div> }
+function Estimate({data}: {data: NonNullable<DataPageProps['data']>}) {
+  const {items}=useCart()
+  const total=cartEstimate(items,data.products)
+  return <div className="order-estimate"><h2>Your estimate</h2><div><span>Known base subtotal</span><strong>{money(total.base)}</strong></div><div><span>Additional QR customization</span><strong>{money(total.qrMin)}–{money(total.qrMax)}</strong></div><div className="order-total"><span>{total.quoteRequired?'Final total':'Estimated product total'}</span><strong>{total.quoteRequired?'Quote required':`${money(total.base+total.qrMin)}${total.qrMax!==total.qrMin?`–${money(total.base+total.qrMax)}`:''}`}</strong></div><p>{total.quoteRequired?'Some items need a base-price quote. Known prices are listed separately. ':''}Shipping and any other customization are confirmed on WhatsApp. This estimate is not a final invoice.</p></div>
+}
+export function CartPage({data,error,retry}:DataPageProps) {
+  usePageTitle('Your cart')
+  const cart=useCart()
+  const [params]=useSearchParams()
+  if(!data) return <CatalogStatus error={error} retry={retry}/>
+  const rows=resolveCart(cart.items,data.products)
+  const missing=rows.length!==cart.items.length
+  return <section className="route-page cart-page"><header className="page-heading"><h1>YOUR<br/>SELECTION.</h1><p>Considered objects.<br/>Ready for your brand.</p></header>{!cart.items.length?<EmptyCart/>:<div className="order-layout"><div>{missing&&<div role="alert" className="ordering-notice"><p>An item is no longer available. Clear your cart and choose again.</p><button className="text-button" onClick={cart.clear}>Clear unavailable cart</button></div>}{rows.map(({item,product,variant})=><article className="cart-line" key={cartKey(item)}><Link to={`/products/${product.slug}`}><img src={product.images[0]} alt={product.name}/></Link><div><Link className="cart-product-name" to={`/products/${product.slug}`}>{product.name}</Link><p>{variant.name} · {variant.price===null?'Quote required':`${money(variant.price)} each`}</p><p>{item.additionalQr} extra QR / item · {item.destination}</p><label>Quantity<input type="number" min="1" max="999" value={item.quantity} onChange={event=>cart.quantity(cartKey(item),Number(event.target.value))}/></label><button className="remove-item" onClick={()=>cart.remove(cartKey(item))} aria-label={`Remove ${product.name}, ${variant.name}`}><Trash2 size={15}/>Remove</button></div></article>)}<Link className="text-button" to="/products">Keep exploring</Link></div><aside><Estimate data={data}/>{!missing&&<Link className="solid-button" to={`/checkout${params.get('type')==='bulk'?'?type=bulk':''}`}>Buy now </Link>}<p className="order-note">Next: your details, then WhatsApp to confirm the order.</p></aside></div>}</section>
+}
+const blank: Customer={name:'',phone:'',email:'',business:'',address:'',city:'',state:'',pincode:'',notes:''}
+export function CheckoutPage({data,error,retry}:DataPageProps) {
+  usePageTitle('Order details')
+  const cart=useCart()
+  const [params]=useSearchParams()
+  const bulk=params.get('type')==='bulk'
+  const [customer,setCustomer]=useState<Customer>(blank)
+  const [prepared,setPrepared]=useState('')
+  const [formError,setFormError]=useState('')
+  if(!data) return <CatalogStatus error={error} retry={retry}/>
+  const rows=resolveCart(cart.items,data.products)
+  function update(field:keyof Customer,value:string) {setPrepared('');setCustomer(current=>({...current,[field]:value}))}
+  function review(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const digits=customer.phone.replace(/\D/g,'')
+    if(digits.length<10||digits.length>15){setFormError('Please enter a phone number with 10 to 15 digits.');return}
+    if(!customer.name.trim()||!customer.address.trim()||!customer.city.trim()||!customer.state.trim()) {setFormError('Please complete your name and delivery address.');return}
+    try {setPrepared(makeOrderMessage(cart.items,data!.products,Object.fromEntries(Object.entries(customer).map(([key,value])=>[key,value.trim()])) as unknown as Customer,bulk));setFormError('')}catch(error){setFormError(error instanceof Error?error.message:'Please review your cart.')}
+  }
+  return <section className="route-page checkout-page"><Link className="back-link" to="/cart">Your cart</Link><header className="page-heading"><h1>LET’S MAKE<br/>IT YOURS.</h1><p>Your details and selection go to<br/>Beyond Basic on WhatsApp.</p></header>{!cart.items.length?<EmptyCart/>:<div className="order-layout"><form className="order-form" onSubmit={review}><h2>Your details</h2><div className="field-row"><label>Full name<input name="name" autoComplete="name" required maxLength={80} value={customer.name} onChange={event=>update('name',event.target.value)}/></label><label>Phone number<input name="phone" type="tel" autoComplete="tel" required pattern="[+]?[0-9 ()-]{10,18}" title="Enter a valid phone number with 10 to 15 digits" maxLength={18} value={customer.phone} onChange={event=>update('phone',event.target.value)}/></label></div><div className="field-row"><label>Email (optional)<input name="email" type="email" autoComplete="email" maxLength={150} value={customer.email} onChange={event=>update('email',event.target.value)}/></label><label>Business name (optional)<input name="business" autoComplete="organization" maxLength={100} value={customer.business} onChange={event=>update('business',event.target.value)}/></label></div><h2>Delivery address</h2><label>Address<input name="address" autoComplete="street-address" required maxLength={250} value={customer.address} onChange={event=>update('address',event.target.value)}/></label><div className="field-row"><label>City<input name="city" autoComplete="address-level2" required maxLength={80} value={customer.city} onChange={event=>update('city',event.target.value)}/></label><label>State<input name="state" autoComplete="address-level1" required maxLength={80} value={customer.state} onChange={event=>update('state',event.target.value)}/></label></div><label>PIN code<input name="pincode" inputMode="numeric" autoComplete="postal-code" required pattern="[1-9][0-9]{5}" title="Enter a valid six-digit Indian PIN code" maxLength={6} value={customer.pincode} onChange={event=>update('pincode',event.target.value)}/></label><label>Design details or notes (optional)<textarea name="notes" rows={3} maxLength={1500} value={customer.notes} onChange={event=>update('notes',event.target.value)} placeholder="Brand colors, artwork, delivery questions…"/></label><p className="order-note">Your contact and delivery details will be included in the WhatsApp message to +91 70188 59073. They are not saved in this website’s storage.</p>{formError&&<p role="alert">{formError}</p>}<button className="solid-button" type="submit">Review WhatsApp order </button>{prepared&&<div className="whatsapp-review" role="status"><h2><Check size={19}/>Ready for WhatsApp</h2><textarea aria-label="Prepared WhatsApp order" value={prepared} readOnly rows={12}/><a className="solid-button" href={orderUrl(prepared)} target="_blank" rel="noopener noreferrer">Continue to WhatsApp </a><p>WhatsApp opens with your message prepared. Tap Send there to share it. Beyond Basic will confirm the order, final price, delivery, and payment details.</p></div>}</form><aside><h2>Order summary</h2>{rows.map(({item,product,variant})=><div className="checkout-line" key={cartKey(item)}><span>{item.quantity} × {product.name}</span><small>{variant.name} · {item.additionalQr} extra QR / item</small></div>)}<Estimate data={data}/></aside></div>}</section>
+}
+export function BulkOrderPage({data,error,retry}:DataPageProps) {
+  usePageTitle('Bulk order')
+  const [productId,setProductId]=useState('premium-nfc-card')
+  const [variantId,setVariantId]=useState('')
+  const [quantity,setQuantity]=useState(10)
+  const [added,setAdded]=useState(false)
+  const cart=useCart()
+  if(!data) return <CatalogStatus error={error} retry={retry}/>
+  const product=data.products.find(item=>item.id===productId)||data.products[0]
+  const variant=product.variants.find(item=>item.id===variantId)||product.variants[0]
+  return <section className="route-page bulk-page"><header className="page-heading"><h1>MORE<br/>CONNECTIONS.</h1><p>Cards for your team. Stands for your spaces.<br/>Let’s build your bulk order.</p></header><div className="order-layout"><div className="bulk-image"><img src={product.images[0]} alt={product.name}/></div><form className="order-form" onSubmit={event=>{event.preventDefault();cart.add({productId:product.id,variantId:variant.id,quantity,additionalQr:0,destination:'To be discussed'});setAdded(true)}}><h2>Your bulk selection</h2><label>Product<select value={product.id} onChange={event=>{setProductId(event.target.value);setVariantId('');setAdded(false)}}>{data.products.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label>Variant<select value={variant.id} onChange={event=>{setVariantId(event.target.value);setAdded(false)}}>{product.variants.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label>Quantity<input type="number" min="1" max="999" required value={quantity} onChange={event=>{setQuantity(Math.max(1,Math.min(999,Math.trunc(Number(event.target.value))||1)));setAdded(false)}}/></label><p>Base price each: {variant.price===null?'Quote required':money(variant.price)}. Bulk pricing and design requirements will be discussed directly; no discount is assumed.</p><button type="submit" className="solid-button">Add to bulk order </button>{added&&<p role="status">Added {quantity} × {product.name} to your cart.</p>}<Link className="primary-link" to="/cart?type=bulk">Review bulk order ({cart.count}) </Link></form></div></section>
+}

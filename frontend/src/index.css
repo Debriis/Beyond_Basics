@@ -1,5 +1,7 @@
 @import "tailwindcss";
-@import "./product-visuals.css";
+@import "./pages.css";
+@import "./hero-motion.css";
+@import "./order.css";
 @import "./nfc-demo.css";
 
 /* Mobile-first layout. Small lettering is reserved for the illustrated objects. */
@@ -2391,3 +2393,21 @@ dialog:not([open]){
   .experience-sticky { position:relative; min-height:0; }
   .experience-layout { min-height:540px; }
 }
+
+/* Keep secondary copy functional and readable, without decorative micro-labels. */
+.animated-hero .hero-bottom { grid-template-columns:1fr; }
+.hero-card-bottom { justify-content:flex-end; }
+.site-footer .footer-top { justify-content:space-between; }
+.site-footer .footer-top>button { width:auto; min-width:44px; padding:10px; font-size:14px; }
+.site-footer .footer-top nav,.site-footer .footer-bottom { font-size:14px; }
+.navbar .nav-cta { width:auto; min-width:100px; padding-inline:18px; justify-content:center; }
+.form-guidance,.simulation-label,.order-note,.order-estimate>p,.detail-config,.detail-qr,.checkout-line>small { font-size:14px; line-height:1.7; color:#b8b8b8; }
+.quote-breakdown>.form-guidance { margin-top:18px; }
+.custom-form>.form-guidance { margin-top:0; }
+.experience-copy .simulation-label { margin-top:24px; }
+.demo-controls .reset-demo { width:auto; min-width:64px; padding:10px 14px; font-size:14px; }
+
+
+
+
+
