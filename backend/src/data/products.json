@@ -1,7 +1,10 @@
 [
   {
     "images": [
-      "/products/card.svg"
+      "/products/charcoal/card-brand-gloss.png",
+      "/products/charcoal/card-brand-matte.png",
+      "/products/charcoal/card-custom-gloss.png",
+      "/products/charcoal/card-custom-matte.png"
     ],
     "customizationOptions": {
       "additionalQrPrice": {
@@ -49,11 +52,18 @@
       "min": 350,
       "max": 400
     },
-    "cta": "Customize Your NFC Card"
+    "cta": "Customize Your NFC Card",
+    "imageDescriptions": [
+      "Beyond Basic card artwork — gloss example",
+      "Beyond Basic card artwork — matte example",
+      "Custom design card — gloss example",
+      "Custom design card — matte example"
+    ]
   },
   {
     "images": [
-      "/products/slanted.svg"
+      "/products/charcoal/slanted-example.png",
+      "/products/charcoal/slanted-dimensions.png"
     ],
     "customizationOptions": {
       "additionalQrPrice": {
@@ -98,11 +108,15 @@
       "min": null,
       "max": null
     },
-    "cta": "Enquire About This Stand"
+    "cta": "Enquire About This Stand",
+    "imageDescriptions": [
+      "Slanted acrylic stand with Beyond Basic example artwork",
+      "Clear slanted acrylic stand — 4 × 6 inch dimensions"
+    ]
   },
   {
     "images": [
-      "/products/luxury.svg"
+      "/products/charcoal/luxury-dimensions.png"
     ],
     "customizationOptions": {
       "additionalQrPrice": {
@@ -150,6 +164,9 @@
       "min": 900,
       "max": 1100
     },
-    "cta": "Customize Your Luxury Stand"
+    "cta": "Customize Your Luxury Stand",
+    "imageDescriptions": [
+      "Golden T-shaped acrylic stand — supplied 4 × 6 inch dimension image"
+    ]
   }
 ]
