@@ -1,0 +1,31 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from '../services/supabase'
+import { api } from '../services/api'
+import { AuthContext } from './useAuth'
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [loading, setLoading] = useState(Boolean(supabase))
+  const [role, setRole] = useState({ user: '', token: '', attempt: -1, admin: false, error: false })
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!supabase) return
+    let active = true, receivedEvent = false
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, current) => { if (active) { receivedEvent = true; setSession(current); setLoading(false); if (!current) setRole({ user: '', token: '', attempt: -1, admin: false, error: false }) } })
+    supabase.auth.getSession().then(({ data, error }) => { if (active && !receivedEvent) { setSession(error ? null : data.session); setLoading(false) } }).catch(() => { if (active && !receivedEvent) setLoading(false) })
+    return () => { active = false; subscription.unsubscribe() }
+  }, [])
+  useEffect(() => {
+    const controller = new AbortController()
+    if (session) api.get('/account', { signal: controller.signal }).then(({ data }) => {
+      if (typeof data.data?.isAdmin !== 'boolean') throw new Error('Invalid account response')
+      if (!controller.signal.aborted) setRole({ user: session.user.id, token: session.access_token, attempt, admin: data.data.isAdmin, error: false })
+    }).catch(() => { if (!controller.signal.aborted) setRole({ user: session.user.id, token: session.access_token, attempt, admin: false, error: true }) })
+    return () => controller.abort()
+  }, [session, attempt])
+  const refreshRole = useCallback(() => setAttempt(value => value + 1), [])
+  async function signOut() { const result = await supabase?.auth.signOut(); if (result?.error) throw result.error; setRole({ user: '', token: '', attempt: -1, admin: false, error: false }); setSession(null) }
+  const roleReady = Boolean(session && role.user === session.user.id && role.token === session.access_token && role.attempt === attempt)
+  return <AuthContext.Provider value={{ session, loading, configured: Boolean(supabase), isAdmin: roleReady && role.admin, roleLoading: Boolean(session) && !roleReady, roleError: roleReady && role.error, refreshRole, signOut }}>{children}</AuthContext.Provider>
+}

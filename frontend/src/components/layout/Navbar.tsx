@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
-import { ShoppingBag } from 'lucide-react'
+import { ShoppingBag, UserRound } from 'lucide-react'
 import gsap from 'gsap'
 import { useCart } from '../../context/useCart'
+import { useAuth } from '../../context/useAuth'
 
-const links = [['Products', '/products'], ['Services', '/services'], ['The studio', '/studio']]
+const links = [['NFC cards', '/nfc'], ['Products', '/products'], ['Services', '/services'], ['The studio', '/studio']]
 
 export function Navbar() {
   const {count}=useCart()
+  const auth=useAuth()
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -36,6 +38,7 @@ export function Navbar() {
     <Link className="wordmark" to="/" aria-label="Beyond Basic home">BEYOND BASIC<span>®</span></Link>
     <nav aria-label="Main navigation" className="nav-links">
       {links.map(([label, to]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+      <Link to={auth.session?'/account':'/login'} aria-label={auth.session?'Your account':'Sign in'}><UserRound size={19}/></Link>
       <Link className="nav-cart" to="/cart" aria-label={`Cart, ${count} items`}><ShoppingBag size={18}/><span>{count}</span></Link>
       <Link className="nav-cta" to="/bulk-order">Bulk order </Link>
     </nav>
@@ -43,7 +46,7 @@ export function Navbar() {
     <button ref={toggle} className="menu-button" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}><span>Menu</span><span className="hamburger"><i/><i/></span></button>
     <dialog ref={dialog} id="mobile-menu" className="mobile-menu" aria-label="Main navigation" data-lenis-prevent onCancel={() => setOpen(false)}>
       <div className="mobile-menu-top"><span className="wordmark">BEYOND BASIC®</span><button autoFocus className="menu-button is-open" aria-label="Close menu" onClick={() => setOpen(false)}><span>Close</span><span className="hamburger"><i/><i/></span></button></div>
-      <nav aria-label="Mobile navigation">{[['Home', '/'], ...links, ['Cart', '/cart']].map(([label, to]) => <NavLink className="mobile-nav-link" key={to} to={to} onClick={() => setOpen(false)}>{label}</NavLink>)}</nav>
+      <nav aria-label="Mobile navigation">{[['Home', '/'], ...links, ['Cart', '/cart'], [auth.session?'Your account':'Sign in',auth.session?'/account':'/login'], ...(auth.isAdmin?[['Manage orders','/admin']]:[])].map(([label, to]) => <NavLink className="mobile-nav-link" key={to} to={to} onClick={() => setOpen(false)}>{label}</NavLink>)}</nav>
       <Link className="solid-button" to="/bulk-order" onClick={() => setOpen(false)}>Bulk order </Link>
     </dialog>
   </header>

@@ -1,6 +1,6 @@
 # Beyond Basic
 
-A minimal, dark Vite + React + TypeScript digital showroom, backed by a modular Express REST API. Uses the existing frontend and backend directories, with a persistent product cart and WhatsApp order requests. No database or payment collection.
+A minimal, dark Vite + React + TypeScript digital showroom with Express APIs, Supabase customer authentication, CAPTCHA-protected order requests and an admin dashboard. No payment collection. Configure a new Supabase project using [the setup guide](docs/SUPABASE_SETUP.md); accounts and ordering fail closed until connected. Browsing stays public.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Frontend: http://localhost:5173 · API: http://localhost:5000/api. Environment files are optional locally because the same defaults are built in. Avoid overwriting an existing `.env` file.
+Frontend: http://localhost:5173 · API: http://localhost:5000/api. Public catalog defaults work locally; account/order features require the Supabase and Turnstile variables documented in the setup guide. Avoid overwriting an existing `.env` file.
 
 ## Checks
 
@@ -57,7 +57,7 @@ The confirmed business WhatsApp is +91 7018859073. The catalog profile provides 
 
 ## Cart and WhatsApp ordering
 
-On a product page, choose a variant, quantity, QR options, and destination. Add to cart or use Buy now. The cart supports quantity changes and removal, and persists product selections locally. Buy now opens `/checkout` for customer and delivery details. Review creates a preview; Continue to WhatsApp opens an encoded message addressed to the business. The visitor must tap Send in WhatsApp. This requests an order; it does not claim payment, acceptance, or final pricing. Contact and address fields stay in page memory and are not stored in localStorage or submitted to the API.
+On a product page, choose a variant, quantity, QR options and destination. Add to cart / Buy now requires sign-in and preserves intended items through login. Carts are stored locally per account. `/checkout` collects delivery details and fresh CAPTCHA, then saves a validated order request in Supabase through Express. `/account` shows customer order status; `/admin` allows trusted admins to accept/decline and track production, readiness and completion. A saved request can also be discussed through WhatsApp. Contact/address details are stored for fulfilment; they are never saved in cart localStorage. No payment or automatic WhatsApp message is sent.
 
 `/bulk-order` adds quantities of products and variants to the same cart. No bulk discount is assumed. Known prices, QR ranges multiplied by quantity, and products requiring a quote remain distinct. Shipping is confirmed by the business. Studio and contact are combined at `/studio`; the old `/contact` URL redirects to `/studio#connect`. GSAP animates page typography, catalog imagery, product galleries, menus, and order panels, respecting reduced motion and cleaning up on route changes.
 
@@ -87,7 +87,7 @@ The site now uses React Router with distinct routes:
 - `/faq`, `/work`: questions and demo archive pages.
 - Unknown paths show the branded not-found page.
 
-Buy now continues through customer details to a reviewable WhatsApp request sent by the visitor to the confirmed business number. It does not accept payment or automatically send messages.
+Buy now continues through sign-in and CAPTCHA-protected checkout to a saved order request. WhatsApp discussion is optional after submission. It does not accept payment or automatically send messages.
 
 Seven user-supplied PNGs are copied without modification into `frontend/public/products/supplied/`. Source filenames are recorded in its `PROVENANCE.md`. Backend product JSON now references these galleries and image descriptions. Source prices are unchanged. Customization displays the supplied image as a reference; entering a business name does not alter the artwork.
 
@@ -97,3 +97,7 @@ Production hosting must serve `frontend/dist/index.html` for application routes 
 The homepage uses the earlier black NFC card as a brand illustration, separate from actual inventory images. The supplied images remain unchanged in the product galleries and a compact homepage collection preview. Mobile visitors can swipe the preview horizontally.
 
 The hero entrance staggers individual SplitType characters and choreographs the card and supporting copy with GSAP. The card has a gentle float that pauses offscreen and when the tab is hidden, plus a pointer tilt on desktop. The manifesto and footer typography have their scroll entrances again. Reduced-motion preferences remove these spatial animations. GSAP media contexts, SplitType wrappers, listeners, and pointer tweens are cleaned up on route exit.
+
+## Immersive NFC exhibition
+
+Visit /nfc from the NFC cards navigation entry. It uses the real catalog, one lazy-loaded Three.js/React Three Fiber canvas, native scroll-driven product rotation, three in-place thumbnail selectors, drag inspection, and the existing cart. Reduced motion, rendering errors, or the still-image control provide a normal-scroll image presentation. See frontend/qa/nfc-exhibition.md for architecture, texture constraints, and missing back artwork. Install the updated frontend dependencies with npm ci before running or deploying.

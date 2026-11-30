@@ -5,7 +5,7 @@ import SplitType from 'split-type'
 gsap.registerPlugin(ScrollTrigger)
 export function usePageMotion(pathname:string,ready:boolean) {
   useLayoutEffect(()=>{
-    if(pathname==='/'||!ready||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    if(pathname==='/'||pathname==='/nfc'||!ready||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
     const headings=Array.from(document.querySelectorAll<HTMLElement>('main .route-page h1, main #services-heading'))
     const labels=headings.map(heading=>({heading,label:heading.getAttribute('aria-label')}))
     headings.forEach(heading=>heading.setAttribute('aria-label',heading.innerText.replace(/\s+/g,' ').trim()))
