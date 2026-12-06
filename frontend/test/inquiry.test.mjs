@@ -8,7 +8,7 @@ test('message includes selected variant and customer requirements', () => {
   for (const text of ['2 QR Codes', '₹400', 'Additional QR Codes: 2', 'Website', 'A & B Studio', 'Black + gold', 'Please share the final price']) assert.ok(message.includes(text));
 });
 test('unconfirmed product price is explicitly quote required', () => {
-  assert.ok(makeInquiry(products[1], 'standard', 0, 'Instagram', '', '').includes('Quote Required'));
+  assert.ok(makeInquiry(products.find(p=>p.id==='slanted-acrylic-stand'), 'standard', 0, 'Instagram', '', '').includes('Quote Required'));
 });
 test('WhatsApp never generates a link for missing or invalid contact details', () => {
   for (const value of [null, '', 'placeholder', '123', '+910000000000']) assert.equal(whatsappLink(value, 'hello'), null);

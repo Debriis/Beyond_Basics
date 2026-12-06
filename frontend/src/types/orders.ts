@@ -6,7 +6,7 @@ export const nextStatuses: Record<OrderStatus, OrderStatus[]> = { new: ['accepte
 export interface SavedOrder {
   id: string; user_id: string; customer: Customer; status: OrderStatus; version: number; bulk: boolean; customer_note: string; created_at: string; updated_at: string;
   items: { productId: string; variantId: string; name: string; variant: string; image: string; quantity: number; additionalQr: number; destination: string; unitPrice: number | null }[];
-  estimate: { base: number; qrMin: number; qrMax: number; quoteRequired: boolean; currency: string };
+  estimate: { shipping?: number; totalMin?:number|null; totalMax?:number|null; base: number; qrMin: number; qrMax: number; quoteRequired: boolean; currency: string };
 }
 export interface OrderEvent { id: string; from_status: OrderStatus; to_status: OrderStatus; note: string; created_at: string; actor_id: string }
 export interface OrderSummary { counts: Record<OrderStatus, number>; total: number }

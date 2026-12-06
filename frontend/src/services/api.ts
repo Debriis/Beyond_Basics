@@ -12,8 +12,8 @@ api.interceptors.request.use(async config => {
 })
 export function apiError(error: unknown) { return axios.isAxiosError(error) ? error.response?.data?.error?.message || 'Connection failed. Please retry.' : error instanceof Error ? error.message : 'Please try again.' }
 export async function loadCatalog(): Promise<CatalogData> {
-  const keys = ['products', 'profile', 'projects', 'socials', 'faqs', 'categories'] as const
+  const keys = ['products', 'profile', 'projects', 'socials', 'faqs', 'categories', 'services', 'branding'] as const
   const results = await Promise.all(keys.map(key => api.get(`/${key}`)))
-  results.forEach((result,index)=>{const value=result.data?.data;if(keys[index]==='profile' ? !value||typeof value!=='object'||typeof value.name!=='string' : !Array.isArray(value))throw new Error('Invalid catalog response. Check VITE_API_URL points to the backend /api endpoint.')})
+  results.forEach((result,index)=>{const value=result.data?.data;if(['profile','branding'].includes(keys[index]) ? !value||typeof value!=='object'||typeof value[keys[index]==='profile'?'name':'tagline']!=='string' : !Array.isArray(value))throw new Error('Invalid catalog response. Check VITE_API_URL points to the backend /api endpoint.')})
   return Object.fromEntries(keys.map((key, i) => [key, results[i].data.data])) as unknown as CatalogData
 }

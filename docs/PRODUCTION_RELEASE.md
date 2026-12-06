@@ -46,7 +46,7 @@ npm run admin:check -- --email OWNER_EMAIL
 npm run admin:grant -- --email OWNER_EMAIL
 ```
 
-The grant command is an explicit operator action; it does not create an account, set a password or grant roles from public sign-up metadata. After granting, sign in again or refresh the account. `/account` links to `/admin` for authorized administrators. There is no shared hardcoded admin password.
+The grant command is an explicit operator action; it does not create an account, set a password or grant roles from public sign-up metadata. After granting, sign in again or refresh the account. Admin sign-in redirects to `/admin/dashboard`; `/admin` remains a compatible redirect. There is no shared hardcoded admin password.
 
 ## Release verification
 
@@ -60,7 +60,7 @@ Check the live store after deploying the backend, then the frontend:
 6. Confirm a second customer cannot read that request. Confirm stale simultaneous updates return a conflict rather than overwriting each other.
 7. Check real phone hardware, production CAPTCHA and the final custom domain. Responsive viewport tests are not a physical-device test.
 
-The privacy page describes the current data use. The owner should confirm the intended retention/removal process before taking real requests. No shipment notification, automatic WhatsApp message, payment processing or catalog-editing system is claimed.
+The privacy page describes the current data use. The owner should confirm the intended retention/removal process before taking real requests. No shipment notification, automatic WhatsApp message or online payment processing is claimed. Catalog editing and service enquiry management are implemented in the separate admin workspace; see STUDIO_UPGRADE.md for its migrations and release order.
 
 ## Development preview
 

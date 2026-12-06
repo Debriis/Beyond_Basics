@@ -9,10 +9,10 @@ export function usePageMotion(pathname:string,ready:boolean) {
     const headings=Array.from(document.querySelectorAll<HTMLElement>('main .route-page h1, main #services-heading'))
     const labels=headings.map(heading=>({heading,label:heading.getAttribute('aria-label')}))
     headings.forEach(heading=>heading.setAttribute('aria-label',heading.innerText.replace(/\s+/g,' ').trim()))
-    const split=new SplitType(headings,{types:'chars'})
+    const split=new SplitType(headings,{types:'words,chars'})
     split.chars?.forEach(char=>char.setAttribute('aria-hidden','true'))
     const ctx=gsap.context(()=>{
-      if(split.chars?.length)gsap.from(split.chars,{yPercent:80,rotationX:-50,opacity:.15,stagger:.018,duration:.8,ease:'power3.out',clearProps:'transform,opacity'})
+      if(split.chars?.length)gsap.from(split.chars,{yPercent:80,rotationX:-50,opacity:.15,stagger:{amount:Math.min(.5,split.chars.length*.018)},duration:.8,ease:'power3.out',clearProps:'transform,opacity'})
       const gallery=document.querySelector('.product-gallery')
       if(gallery)gsap.from(gallery,{clipPath:'inset(0 0 100% 0)',duration:1,ease:'power3.out',clearProps:'clipPath'})
       gsap.utils.toArray<HTMLElement>('.catalog-entry').forEach((element,index)=>{

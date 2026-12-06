@@ -12,7 +12,7 @@ import './login.css'
 type Mode = 'signin' | 'signup' | 'forgot' | 'reset'
 const titles = { signin: 'Welcome back.', signup: 'Make it yours.', forgot: 'Forgot password?', reset: 'A fresh start.' }
 
-export function LoginPage() {
+export function LoginPage({adminPortal=false}:{adminPortal?:boolean}) {
   usePageTitle('Your account')
   const [params] = useSearchParams(), navigate = useNavigate(), auth = useAuth()
   const [mode, setMode] = useState<Mode>(params.get('reset') === '1' ? 'reset' : 'signin')
@@ -45,8 +45,11 @@ export function LoginPage() {
   }, [checkingCallback, mode, next, navigate, callback])
 
   useEffect(() => {
-    if (auth.session && mode !== 'reset' && !checkingCallback) navigate(next, { replace: true })
-  }, [auth.session, mode, next, navigate, checkingCallback])
+    if (auth.session && mode !== 'reset' && !checkingCallback && !auth.roleLoading && !auth.roleError) {
+      if(adminPortal&&!auth.isAdmin)return
+      navigate(auth.isAdmin?'/admin/dashboard':next, { replace: true })
+    }
+  }, [auth.session, auth.roleLoading, auth.roleError, auth.isAdmin, adminPortal, mode, next, navigate, checkingCallback])
 
   async function google() {
     if (busy || checkingCallback) return
@@ -91,8 +94,8 @@ export function LoginPage() {
         <Link to="/products">Explore the collection</Link>
       </aside>
       <div className="login-content">
-        <header><h1>{titles[mode]}</h1><p>{mode === 'forgot' ? 'We’ll email you a link to reset your password.' : mode === 'reset' ? 'Choose a new password for your account.' : 'Your designs. Your orders. All in one place.'}</p></header>
-        {error && <p className="login-error" role="alert">{error}</p>}{message && <p className="login-feedback" role="status">{message}</p>}
+        <header><h1>{adminPortal?'Studio access.':titles[mode]}</h1><p>{mode === 'forgot' ? 'We’ll email you a link to reset your password.' : mode === 'reset' ? 'Choose a new password for your account.' : 'Your designs. Your orders. All in one place.'}</p></header>
+        {auth.session&&auth.roleError&&<p className="login-error" role="alert">{auth.roleErrorMessage||'Could not check account access.'}<button type="button" className="login-back" onClick={auth.refreshRole}>Retry access check</button></p>}{adminPortal&&auth.session&&!auth.roleLoading&&!auth.roleError&&!auth.isAdmin&&<p className="login-error" role="alert">This account does not have studio administrator access. <Link to="/account">Your account</Link></p>}{error && <p className="login-error" role="alert">{error}</p>}{message && <p className="login-feedback" role="status">{message}</p>}
         {!auth.configured ? <div role="status"><p>Account sign-in is unavailable. Please contact the studio for help with your order.</p><Link className="login-submit" to="/studio">Contact the studio</Link></div> : <>
           {social && <>
             <button className="login-google" type="button" onClick={google} disabled={blocked}>

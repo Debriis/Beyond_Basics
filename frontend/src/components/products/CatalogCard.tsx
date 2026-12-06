@@ -2,14 +2,19 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Product } from '../../types'
 import { money } from '../../utils/inquiry'
+import { useCart } from '../../context/useCart'
 import './catalog-card.css'
 
 export function CatalogCard({ product }: { product: Product }) {
   const [imageIndex, setImageIndex] = useState(0)
+  const [variantId,setVariantId]=useState(product.variants[0].id)
+  const [added,setAdded]=useState(false)
+  const cart=useCart()
+  const variant=product.variants.find(item=>item.id===variantId)||product.variants[0]
   const touch = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
-  const path = `/products/${product.slug}`
-  const price = product.price.min === null ? 'Contact for pricing' : `${money(product.price.min)}${product.price.max !== product.price.min ? `–${money(product.price.max!)}` : ''}`
+  const path = `/products/${product.slug}?variant=${encodeURIComponent(variant.id)}`
+  const price = variant.price === null ? 'Contact for pricing' : money(variant.price)
   const specs = Object.values(product.specifications)
   const highlights = specs.length ? specs.slice(0, 2) : product.id === 'luxury-t-stand' ? ['Golden edges', 'NFC + QR'] : ['NFC + QR', 'Custom design']
 
@@ -42,6 +47,8 @@ export function CatalogCard({ product }: { product: Product }) {
       </div>
       <p>{product.description}</p>
       <ul className="catalog-card-features" aria-label={`${product.name} highlights`}>{highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>
+      <label className="catalog-variant">Configuration<select value={variant.id} onChange={event=>{setVariantId(event.target.value);setAdded(false)}}>{product.variants.map(item=><option key={item.id} value={item.id}>{item.name} · {item.price===null?'Quote required':money(item.price)}</option>)}</select></label>
+      <button className="catalog-card-action" disabled={!product.inquiryAvailability} onClick={()=>{if(cart.add({productId:product.id,variantId:variant.id,quantity:1,additionalQr:0,destination:'To be discussed'}))setAdded(true)}}>{!product.inquiryAvailability?'Currently unavailable':added?'Added to cart':'Add to cart'}</button>
       <Link className="catalog-card-action" to={path}>{product.cta}</Link>
     </div>
   </article>

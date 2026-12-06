@@ -27,7 +27,7 @@ export function ProductDetailPage({data,error,retry}:DataPageProps) {
   const product=data?.products.find(item=>item.slug===slug)
   usePageTitle(product?.name||'Product')
   const [imageIndex,setImageIndex]=useState(0)
-  const [variantId,setVariantId]=useState('')
+  const [variantId,setVariantId]=useState(new URLSearchParams(location.search).get('variant')||'')
   const [zoom,setZoom]=useState(false)
   const [quantity,setQuantity]=useState(1)
   const [additionalQr,setAdditionalQr]=useState(0)
@@ -47,15 +47,16 @@ export function ProductDetailPage({data,error,retry}:DataPageProps) {
   const variant=product.variants.find(item=>item.id===variantId)||product.variants[0]
   const selectedImage=product.images[imageIndex]||product.images[0]
   const alt=product.imageDescriptions?.[imageIndex]||product.name
+  const selectedDestination=product.customizationOptions.destinations.includes(destination)?destination:product.customizationOptions.destinations[0]
   const inquiry=`/inquiry?product=${encodeURIComponent(product.id)}&variant=${encodeURIComponent(variant.id)}`
   return <section className="route-page product-detail">
     <Link to="/products" className="back-link"> All products</Link>
     <div className="product-detail-layout"><div className="product-gallery"><button ref={gallery} className="gallery-main" onClick={()=>setZoom(true)} aria-label={`Enlarge ${product.name} image`}><img src={selectedImage} alt={alt} decoding="async"/><span><Plus size={20}/></span></button>{product.images.length>1&&<div className="gallery-thumbnails" role="group" aria-label="Product images">{product.images.map((src,index)=><button key={src} aria-label={product.imageDescriptions?.[index]||`Image ${index+1}`} aria-pressed={imageIndex===index} onClick={()=>setImageIndex(index)}><img src={src} alt="" loading="lazy"/></button>)}</div>}</div>
       <div className="product-purchase"><h1>{product.name}</h1><p className="detail-description">{product.description}</p><fieldset className="detail-variants"><legend>Choose your variant</legend>{product.variants.map(item=><label key={item.id}><input type="radio" name="variant" value={item.id} checked={variant.id===item.id} onChange={()=>{setVariantId(item.id);setAdded(false)}}/><span>{item.name}</span><strong>{item.price===null?'Quote required':money(item.price)}</strong></label>)}</fieldset>
-      <p className="detail-price">{variant.price===null?'Contact for pricing':money(variant.price)}<span>{variant.price===null?'We’ll confirm your quote directly.':'Base price · INR'}</span></p>
-      <div className="purchase-options"><label>Quantity<input type="number" min="1" max="999" value={quantity} onChange={event=>{setQuantity(Math.max(1,Math.min(999,Math.trunc(Number(event.target.value))||1)));setAdded(false)}}/></label><label>Extra QR codes per item<input type="number" min="0" max="20" value={additionalQr} onChange={event=>{setAdditionalQr(Math.max(0,Math.min(20,Math.trunc(Number(event.target.value))||0)));setAdded(false)}}/></label><label>Destination<select value={destination} onChange={event=>{setDestination(event.target.value);setAdded(false)}}>{product.customizationOptions.destinations.map(item=><option key={item}>{item}</option>)}</select></label></div>
-      <button className="solid-button buy-button" onClick={()=>{if(cart.add({productId:product.id,variantId:variant.id,quantity,additionalQr,destination}))setAdded(true)}}>Add to cart <Plus size={20}/></button>
-      <button className="primary-link direct-buy" onClick={()=>{if(added||cart.addMany([{productId:product.id,variantId:variant.id,quantity,additionalQr,destination}],'/checkout'))navigate('/checkout')}}>Buy now </button>
+      <p className="shipping-notice">Shipping & Packaging — ₹120 per order. Your shipping charge includes secure packaging and delivery.</p><p className="detail-price">{variant.price===null?'Contact for pricing':money(variant.price)}<span>{variant.price===null?'We’ll confirm your quote directly.':'Base price · INR'}</span></p>
+      <div className="purchase-options"><label>Quantity<input type="number" min="1" max="999" value={quantity} onChange={event=>{setQuantity(Math.max(1,Math.min(999,Math.trunc(Number(event.target.value))||1)));setAdded(false)}}/></label><label>Extra QR codes per item<input type="number" min="0" max="20" value={additionalQr} onChange={event=>{setAdditionalQr(Math.max(0,Math.min(20,Math.trunc(Number(event.target.value))||0)));setAdded(false)}}/></label><label>Destination<select value={selectedDestination} onChange={event=>{setDestination(event.target.value);setAdded(false)}}>{product.customizationOptions.destinations.map(item=><option key={item}>{item}</option>)}</select></label></div>
+      <button className="solid-button buy-button" disabled={!product.inquiryAvailability} onClick={()=>{if(cart.add({productId:product.id,variantId:variant.id,quantity,additionalQr,destination:selectedDestination}))setAdded(true)}}>{product.inquiryAvailability?'Add to cart':'Currently unavailable'} <Plus size={20}/></button>
+      <button className="primary-link direct-buy" disabled={!product.inquiryAvailability} onClick={()=>{if(added||cart.addMany([{productId:product.id,variantId:variant.id,quantity,additionalQr,destination:selectedDestination}],'/checkout'))navigate('/checkout')}}>Buy now </button>
       {added&&<p className="cart-feedback" role="status">Added to your cart. <Link to="/cart">View cart ({cart.count}) </Link></p>}
       <Link className="primary-link" to={inquiry}>Customize & enquire </Link><p className="detail-qr">Extra QR codes: ₹50–₹100 each. Final pricing is confirmed with your requirements.</p>
       <ul className="detail-features">{product.features.map(feature=><li key={feature}><Check size={15}/>{feature}</li>)}</ul>

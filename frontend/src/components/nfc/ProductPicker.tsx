@@ -35,7 +35,7 @@ export function ProductPicker({ products, quantities, onAdd }: ProductPickerProp
           data-selected={quantity > 0 || undefined}
           aria-label={`Add ${product.name} to selection${quantity ? `. ${quantity} selected` : ''}`}
           title={product.name}
-          disabled={quantity >= 999}
+          disabled={!product.inquiryAvailability || quantity >= 999}
           onClick={() => onAdd(product.id)}
         >
           <img src={product.images[0]} alt="" loading="lazy" draggable={false}/>
