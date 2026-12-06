@@ -8,6 +8,7 @@ import type { CatalogData } from '../types'
 import { Dialog } from '../components/ui/Dialog'
 import { money } from '../utils/inquiry'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { CatalogCard } from '../components/products/CatalogCard'
 
 export interface DataPageProps { data: CatalogData | null; error: boolean; retry: () => void }
 export function CatalogStatus({error,retry}: Pick<DataPageProps, 'error'|'retry'>) {
@@ -17,7 +18,7 @@ export function ProductsPage({data,error,retry}:DataPageProps) {
   usePageTitle('Products')
   const [filter,setFilter]=useState('All products')
   return <section className="route-page products-page"><header className="page-heading"><h1>THE<br/>COLLECTION.</h1><p><Link to="/nfc">Enter the NFC exhibition</Link><br/>NFC cards. Acrylic stands.<br/>Your brand, in good company.</p></header>
-    {data?<><div className="product-filters" role="group" aria-label="Filter products">{['All products',...data.categories].map(category=><button key={category} aria-pressed={filter===category} onClick={()=>setFilter(category)}>{category}</button>)}</div><div className="catalog-list">{data.products.filter(product=>filter==='All products'||filter===product.category).map(product=><article key={product.id} className="catalog-entry"><Link to={`/products/${product.slug}`} className="catalog-photo"><img src={product.images[0]} alt={product.imageDescriptions?.[0]||product.name} loading="lazy" decoding="async"/><span>View product </span></Link><div className="catalog-entry-copy"><h2><Link to={`/products/${product.slug}`}>{product.name}</Link></h2><p>{product.description}</p><div className="catalog-entry-price"><span>{product.price.min===null?'Contact for pricing':`${money(product.price.min)}${product.price.max!==product.price.min?`–${money(product.price.max!)}`:''}`}</span><Link className="text-button" to={`/products/${product.slug}`}>Choose your product </Link></div></div></article>)}</div><p className="catalog-qr-note">Additional QR customization: ₹50–₹100 per code. Final price depends on the product and requirements.</p></>:<CatalogStatus error={error} retry={retry}/>}
+    {data?<><div className="product-filters" role="group" aria-label="Filter products">{['All products',...data.categories].map(category=><button key={category} aria-pressed={filter===category} onClick={()=>setFilter(category)}>{category}</button>)}</div><div className="catalog-grid">{data.products.filter(product=>filter==='All products'||filter===product.category).map(product=><CatalogCard key={product.id} product={product}/>)}</div><p className="catalog-qr-note">Additional QR customization: ₹50–₹100 per code. Final price depends on the product and requirements.</p></>:<CatalogStatus error={error} retry={retry}/>}
   </section>
 }
 
