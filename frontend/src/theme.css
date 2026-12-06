@@ -1,0 +1,46 @@
+/* Shared interface roles. Product artwork and material colours stay authored. */
+:root{
+  --bg:#080808;--surface:#141414;--surface-raised:#252525;--field:#1b1b1b;
+  --text:#f5f5f5;--muted:#aaa;--line:#ffffff29;--border-strong:#777;
+  --action-bg:#f3f0e9;--action-text:#171717;--action-hover:#d8d5ce;
+  --nav-bg:#080808f5;--wash:#ffffff0c;--wash-strong:#ffffff17;--workspace-bg:#111914;
+  --focus:#d8b56a;--gold:var(--text);
+  --danger-text:#ffc8bb;--danger-bg:#281b1a;--danger-border:#a67566;
+  --success-text:#b4e9c0;--success-bg:#263f2e;--success-border:#63886a;
+  --warning-text:#f5d793;--warning-border:#9a834f;
+  color:var(--text);background:var(--bg);color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#f7f5ef;--surface:#fff;--surface-raised:#eae7df;--field:#fff;
+  --text:#171717;--muted:#595953;--line:#17171730;--border-strong:#85837c;
+  --action-bg:#171717;--action-text:#f7f5ef;--action-hover:#383832;
+  --nav-bg:#f7f5eff5;--wash:#1717170a;--wash-strong:#17171717;--workspace-bg:#f7f5ef;
+  --focus:#795b20;--nfc-stage:#e5ece5;
+  --danger-text:#982b20;--danger-bg:#fff0eb;--danger-border:#b35447;
+  --success-text:#265c35;--success-bg:#e5f2e5;--success-border:#608a65;
+  --warning-text:#79520b;--warning-border:#9d7c40;
+  color-scheme:light;
+}
+body{background:var(--bg);color:var(--text)}
+html{scrollbar-color:var(--border-strong) var(--bg)}
+::selection{background:var(--action-bg);color:var(--action-text)}
+.theme-toggle{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--text)}
+.theme-toggle:hover{background:var(--surface-raised)}
+.theme-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.navbar .nav-links{margin-left:auto}
+.navbar>.theme-toggle{margin-left:auto}
+.navbar>.mobile-cart{margin-left:0}
+.order-selection{--panel:var(--surface);--panel-text:var(--text);--panel-muted:var(--muted);--panel-line:var(--line);--panel-field:var(--field);--panel-action:var(--action-bg);--panel-action-text:var(--action-text)}
+.login-page{color-scheme:inherit}
+.nfc-shared{background:var(--nfc-stage,var(--exhibition-tint,#17372c))}
+:root[data-theme=light] .nfc-shared-stage{background:none}
+/* Keep real product photographs framed in their original dark studio setting. */
+.catalog-card-visual{background:#191919}
+.login-google{color-scheme:light}
+:root[data-theme=light] .workspace-button.secondary{color:var(--text)}
+:root[data-theme=light] .nfc-product-switcher button[aria-pressed=true]{border-color:var(--text)}
+:root[data-theme=light] .product-purchase>.direct-buy{color:var(--text);border-color:var(--text)}
+@media(min-width:1101px){.navbar>.theme-toggle{margin-left:0}}
+@media(min-width:901px) and (max-width:1100px){.navbar .nav-links{display:none}.navbar .mobile-cart{display:flex}.navbar>.menu-button{display:flex}}
+@media(max-width:600px){.navbar{gap:8px}.navbar>.menu-button{margin-left:0;padding-left:6px;gap:8px}.theme-toggle{width:40px;height:44px;border:0}.navbar .wordmark{font-size:14px}}
+@media(max-width:360px){.navbar>.menu-button>span:first-child{display:none}}

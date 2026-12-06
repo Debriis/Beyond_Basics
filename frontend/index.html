@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080808" />
+    <script>
+      // Apply the saved appearance before styles paint, including old order-panel preferences.
+      try {
+        const saved = localStorage.getItem('bb-theme');
+        const theme = saved === 'light' || saved === 'dark' ? saved : localStorage.getItem('bb-order-theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f7f5ef' : '#080808';
+      } catch { document.documentElement.dataset.theme = 'dark'; }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet" />

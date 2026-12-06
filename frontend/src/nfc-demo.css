@@ -2,7 +2,7 @@
 .experience{
   height:190svh;
   position:relative;
-  background:#121310;
+  background:var(--surface);
   border-top:1px solid var(--line);
   border-bottom:1px solid var(--line);
 }
@@ -33,11 +33,11 @@
   line-height:1.03;
 }
 .experience-copy h2>span{
-  color:#777a70;
+  color:var(--muted);
 }
 .experience-copy>p{
   font-size:13px;
-  color:#999;
+  color:var(--muted);
 }
 .demo-controls{
   display:flex;
@@ -50,12 +50,12 @@
 }
 .reset-demo{
   padding:10px;
-  color:#999;
+  color:var(--muted);
 }
 .experience-copy>small{
   font-size:6px;
   letter-spacing:1px;
-  color:#999;
+  color:var(--muted);
 }
 .demo-scene{
   position:relative;
@@ -275,7 +275,7 @@
   right:14%;
   font-size:6px;
   letter-spacing:2px;
-  color:#858b78;
+  color:var(--muted);
 }
 .experience-bottom{
   display:flex;
@@ -292,7 +292,7 @@
 .destination-tabs>button{
   font-size:9px;
   padding:10px 0;
-  color:#85897b;
+  color:var(--muted);
   position:relative;
 }
 .destination-tabs>button[aria-pressed=true]{
@@ -310,7 +310,7 @@
 .experience-bottom>span{
   font-size:6px;
   letter-spacing:1px;
-  color:#8a8e80;
+  color:var(--muted);
 }
 .experience-endline{
   height:1px;

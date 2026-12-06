@@ -11,6 +11,7 @@ import { CartProvider } from './context/CartContext'
 import { CartPage, CheckoutPage, BulkOrderPage } from './pages/OrderPages'
 import { usePageMotion } from './hooks/usePageMotion'
 import { AuthProvider } from './context/AuthProvider'
+import { ThemeProvider } from './context/ThemeProvider'
 import { RequireAuth } from './components/auth/RequireAuth'
 import { PrivacyPage } from './pages/PrivacyPage'
 import './workspace.css'
@@ -76,6 +77,6 @@ function Site() {
 }
 
 export default function App() {
-  return <BrowserRouter><AuthProvider><CartProvider><Site/></CartProvider></AuthProvider></BrowserRouter>
+  return <BrowserRouter><ThemeProvider><AuthProvider><CartProvider><Site/></CartProvider></AuthProvider></ThemeProvider></BrowserRouter>
 }
 

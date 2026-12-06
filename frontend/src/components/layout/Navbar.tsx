@@ -4,6 +4,7 @@ import { ShoppingBag, UserRound } from 'lucide-react'
 import gsap from 'gsap'
 import { useCart } from '../../context/useCart'
 import { useAuth } from '../../context/useAuth'
+import { ThemeToggle } from './ThemeToggle'
 
 const links = [['NFC cards', '/nfc'], ['Products', '/products'], ['Services', '/services'], ['The studio', '/studio']]
 
@@ -22,7 +23,7 @@ export function Navbar() {
     panel.showModal()
     const animation=window.matchMedia('(prefers-reduced-motion: reduce)').matches?null:gsap.fromTo(panel.querySelectorAll('.mobile-nav-link'),{y:40,opacity:0},{y:0,opacity:1,duration:.6,stagger:.06,ease:'power3.out',clearProps:'all'})
     document.body.style.overflow = 'hidden'
-    const desktop = window.matchMedia('(min-width: 901px)')
+    const desktop = window.matchMedia('(min-width: 1101px)')
     const resize = () => { if (desktop.matches) setOpen(false) }
     desktop.addEventListener('change', resize)
     return () => {
@@ -42,6 +43,7 @@ export function Navbar() {
       <Link className="nav-cart" to="/cart" aria-label={`Cart, ${count} items`}><ShoppingBag size={18}/><span>{count}</span></Link>
       <Link className="nav-cta" to="/bulk-order">Bulk order </Link>
     </nav>
+    <ThemeToggle/>
     <Link className="mobile-cart" to="/cart" aria-label={`Cart, ${count} items`}><ShoppingBag size={19}/><span>{count}</span></Link>
     <button ref={toggle} className="menu-button" aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}><span>Menu</span><span className="hamburger"><i/><i/></span></button>
     <dialog ref={dialog} id="mobile-menu" className="mobile-menu" aria-label="Main navigation" data-lenis-prevent onCancel={() => setOpen(false)}>

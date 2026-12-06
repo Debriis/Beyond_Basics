@@ -25,7 +25,7 @@ export function useAnimations(ready: boolean) {
       syncFloat()
       document.addEventListener('visibilitychange', syncFloat)
 
-      gsap.from('.manifesto-statement h2>span', { color: '#45454a', stagger: .12, scrollTrigger: { trigger: '.manifesto', start: 'top 70%', end: 'center 40%', scrub: .7 } })
+      gsap.from('.manifesto-statement h2>span', { opacity: .35, stagger: .12, scrollTrigger: { trigger: '.manifesto', start: 'top 70%', end: 'center 40%', scrub: .7 } })
       gsap.from('.manifesto-rule', { scaleX: 0, transformOrigin: 'left', scrollTrigger: { trigger: '.manifesto', start: 'top 70%', end: 'center 35%', scrub: .7 } })
       gsap.from('.footer-word>span', { yPercent: 105, rotation: 3, duration: 1, stagger: .12, clearProps: 'transform', ease: 'power3.out', scrollTrigger: { trigger: '.footer-word', start: 'top 95%', once: true } })
 

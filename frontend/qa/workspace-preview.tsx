@@ -10,8 +10,11 @@ import {RequireAuth} from '../src/components/auth/RequireAuth'
 import {AuthContext} from '../src/context/useAuth'
 import {nextStatuses,orderStatuses} from '../src/types/orders'
 import {api} from '../src/services/api'
+import {ThemeProvider} from '../src/context/ThemeProvider'
+import {ThemeToggle} from '../src/components/layout/ThemeToggle'
 import '../src/index.css'
 import '../src/workspace.css'
+import '../src/theme.css'
 if(!import.meta.env.DEV) throw new Error('QA fixtures are development only')
 
 const mode=new URLSearchParams(location.search).get('view')||'admin'
@@ -52,9 +55,10 @@ api.defaults.adapter=async config=>{
 const auth={session:mode==='login'?null:{user:{id:'fixture-user',email:'admin@example.test'}},loading:false,configured:true,isAdmin:mode!=='denied',roleLoading:false,roleError:false,refreshRole(){},async signOut(){}}
 export function WorkspacePreview(){
  const [unavailable,setUnavailable]=useState(false)
- return <BrowserRouter><AuthContext.Provider value={auth}>
+ return <BrowserRouter><ThemeProvider><AuthContext.Provider value={auth}>
   <header style={{padding:'15px 5%',background:'#eee9df',color:'#14231b',display:'flex',gap:20,flexWrap:'wrap',alignItems:'center',font:'14px/1.5 DM Sans,sans-serif'}}><strong>Development preview · synthetic orders · no real submissions</strong><a href="?view=admin">Admin</a><a href="?view=account">Customer account</a><a href="?view=denied">Access denied</a><button onClick={()=>{offline=!offline;setUnavailable(offline)}}>{unavailable?'Restore test connection':'Simulate connection failure'}</button><button onClick={()=>{orders[0].version++;orders[0].status='accepted'}}>Simulate concurrent update</button></header>
+  <ThemeToggle/>
   {mode==='login'?<LoginPage/>:mode==='account'?<AccountPage/>:<RequireAuth admin><AdminPage/></RequireAuth>}
- </AuthContext.Provider></BrowserRouter>
+ </AuthContext.Provider></ThemeProvider></BrowserRouter>
 }
 createRoot(document.getElementById('root')).render(<WorkspacePreview/>)

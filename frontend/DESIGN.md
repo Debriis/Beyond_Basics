@@ -4,6 +4,12 @@ This is an in-place redesign of the existing React/Vite app. The Express API, so
 
 ## Visual system
 
+### Website themes
+
+The navbar sun/moon control switches every route between dark and light. Semantic roles live in `src/theme.css`; UI styles use those roles for surfaces, text, controls, borders and status feedback. Dark retains the black studio presentation. Light uses warm ivory `#f7f5ef`, white elevated surfaces, charcoal text and dark actions. Actual photographs, card materials and the illustrated phone keep their original colours.
+
+The shared ThemeProvider persists `bb-theme`, migrates the previous order-panel preference, synchronizes open tabs and updates the browser theme colour. A small head script applies the preference before the first paint. Dark is the default when no preference exists or storage is unavailable. CAPTCHA is recreated in the selected theme without bypassing verification. The former order-only switch is removed.
+
 Deep black #080808, white #f5f5f5, neutral charcoal, thin gray outlines, and white pill CTAs. Anton provides editorial headings; DM Sans handles body and interface text. Body copy is 16px and form controls remain at least 16px to avoid mobile input zoom. Product illustrations retain scaled miniature lettering. Gold is retained on the luxury stand because it is an actual product feature.
 
 The existing hero has a lightweight SVG chrome sculpture behind its NFC card. It uses gradients rather than a WebGL renderer or large image textures. No new runtime dependencies were added. The earlier reference image was not available in this chat; the implementation follows the user's written visual brief.
