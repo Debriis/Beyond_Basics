@@ -4,6 +4,7 @@ const { authenticate, requireAdmin, fail } = require('../middleware/auth');
 const { priceOrder, cleanCustomer, UUID, transitions } = require('../services/order');
 const { verifyCaptcha } = require('../services/captcha');
 const { PAGE_SIZE, orderFilters, applyFilters, orderSummary } = require('../services/admin-orders');
+const { readCatalog } = require('../services/catalog-store');
 const router = Router();
 const fields = 'id,user_id,customer,items,estimate,status,bulk,created_at,updated_at,version,customer_note';
 const databaseError = () => fail(503, 'Orders are temporarily unavailable. Please retry.');
@@ -26,7 +27,7 @@ router.post('/orders', rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standard
   if (lookupError) throw databaseError();
   if (existing) return res.json({ data: existing });
   const customer = cleanCustomer(req.body?.customer);
-  const priced = priceOrder(req.body?.items);
+  const priced = priceOrder(req.body?.items, await readCatalog(req, 'products'));
   if (typeof req.body.bulk !== 'boolean') throw fail(400, 'Please check the order type.');
   await (req.app.locals.verifyCaptcha || verifyCaptcha)(req.body.captchaToken, 'checkout');
   const { data, error } = await req.db.from('orders').insert({ user_id: req.user.id, idempotency_key: key, customer, ...priced, bulk: req.body.bulk }).select(fields).single();

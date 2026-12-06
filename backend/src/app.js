@@ -12,6 +12,7 @@ app.use(cors({ origin: frontendOrigins() }));
 app.use(express.json({ limit: '32kb' }));
 app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false }));
 app.use('/api', routes);
+app.use('/api', require('./routes/studio'));
 app.use('/api', require('./routes/orders'));
 app.use(notFound);
 app.use(errorHandler);

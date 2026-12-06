@@ -32,11 +32,16 @@
   {
     "id": "7",
     "question": "How do I place an order?",
-    "answer": "Build your inquiry, copy the details, and message Beyond Basic on Instagram. WhatsApp is available when a business number is configured. We confirm final prices and ordering details directly."
+    "answer": "Choose products and configurations, sign in, and add them to your cart. At checkout, enter your delivery details and complete security verification. Your order request is saved in your account; final customization and payment are confirmed with the studio. You can discuss the saved request on WhatsApp."
   },
   {
     "id": "8",
     "question": "Can I get a custom design?",
     "answer": "Yes. Tell us your business name, brand direction, and ideas in the customization notes. We will discuss the design possibilities with you."
+  },
+  {
+    "id": "9",
+    "question": "How much are shipping and packaging?",
+    "answer": "Shipping & Packaging is ₹120 per order, including secure packaging and delivery. It is charged once for the whole order, not for each product. No separate packaging fee is added."
   }
 ]

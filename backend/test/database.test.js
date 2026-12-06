@@ -15,8 +15,47 @@ before(async () => {
     grant execute on function auth.uid() to anon,authenticated,service_role;
     insert into auth.users values ('${a}'),('${b}'),('${admin}');`);
   await db.exec(readFileSync(resolve(__dirname, '../../supabase/migrations/202611280001_orders.sql'), 'utf8'));
+  await db.exec(readFileSync(resolve(__dirname, '../../supabase/migrations/202612070001_studio.sql'), 'utf8'));
+  await db.exec(readFileSync(resolve(__dirname, '../../supabase/migrations/202612070002_studio_seed.sql'), 'utf8'));
   await db.query('insert into public.admin_users(user_id) values($1)', [admin]);
   await db.query(`insert into public.orders(id,user_id,idempotency_key,customer,items,estimate) values($1,$2,$3,'{}','[{}]','{}')`, [orderId, a, '30000000-0000-4000-8000-000000000001']);
+});
+
+test('studio catalog is publicly readable but browser writes and private RPCs are denied', async () => {
+  await db.exec('set role anon');
+  try {
+    assert.equal((await db.query("select * from public.studio_catalog where kind='products'")).rows.length,4);
+    await assert.rejects(db.query('select * from public.studio_enquiries'),/permission denied/);
+  } finally { await db.exec('reset role'); }
+  for(const user of [a,admin])await asUser(user,async()=>{
+    await assert.rejects(db.query("update public.studio_catalog set version=100"),/permission denied/);
+    await assert.rejects(db.query("insert into public.studio_enquiries(idempotency_key,name,email,service_id,message) values(gen_random_uuid(),'Name','a@example.test','web-digital','Test')"),/permission denied/);
+    await assert.rejects(db.query("select public.studio_save_catalog('branding','branding','{}',0,$1)",[user]),/permission denied/);
+    await assert.rejects(db.query('select public.studio_customers(1)'),/permission denied/);
+    await assert.rejects(db.query('select public.studio_analytics()'),/permission denied/);
+  });
+});
+
+test('studio catalog updates require membership, enforce revisions, audit changes and preserve edited seed content',async()=>{
+  const previous=(await db.query("select content from public.studio_catalog where kind='branding'")).rows[0].content;
+  const edited={...previous,tagline:'Admin edited tagline'};
+  await db.exec('set role service_role');
+  try{
+    await assert.rejects(db.query("select public.studio_save_catalog('branding','branding',$1,0,$2)",[edited,a]),/Admin required/);
+    await db.query("select public.studio_save_catalog('branding','branding',$1,0,$2)",[edited,admin]);
+    await assert.rejects(db.query("select public.studio_save_catalog('branding','branding',$1,0,$2)",[previous,admin]),/Entry changed/);
+    assert.equal((await db.query('select * from public.studio_catalog_events')).rows.length,1);
+    const {rows}=await db.query('select public.studio_analytics() as stats');
+    assert.equal(rows[0].stats.availableProducts,4);
+    assert.equal(rows[0].stats.daily.length,30);
+    const customers=(await db.query('select public.studio_customers(1) as customers')).rows[0].customers;
+    assert.equal(customers.total,1); assert.equal(customers.items[0].user_id,a);
+    await db.query("insert into public.studio_enquiries(idempotency_key,name,email,service_id,message) values(gen_random_uuid(),'Test Enquiry','test@example.test','web-digital','Test only')");
+  }finally{await db.exec('reset role');}
+  await asUser(b,async()=>assert.equal((await db.query('select * from public.studio_enquiries')).rows.length,0));
+  await asUser(admin,async()=>assert.equal((await db.query('select * from public.studio_enquiries')).rows.length,1));
+  await db.exec(readFileSync(resolve(__dirname,'../../supabase/migrations/202612070002_studio_seed.sql'),'utf8'));
+  assert.equal((await db.query("select content->>'tagline' as tagline from public.studio_catalog where kind='branding'")).rows[0].tagline,'Admin edited tagline');
 });
 after(async () => { await db.close(); });
 async function asUser(id, fn) { await db.exec('set role authenticated'); await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]); try { return await fn(); } finally { await db.exec('reset role'); } }

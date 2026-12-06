@@ -13,12 +13,12 @@ function cleanCustomer(value) {
   if (['name', 'address', 'city', 'state'].some(key => !customer[key]) || !/^[1-9][0-9]{5}$/.test(customer.pincode) || !/^[+0-9 ()-]+$/.test(customer.phone) || !/^\d{10,15}$/.test(customer.phone.replace(/\D/g, '')) || (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email))) throw fail(400, 'Please check your name, phone number and delivery address.');
   return customer;
 }
-function priceOrder(items) {
+function priceOrder(items, catalog = products) {
   if (!Array.isArray(items) || !items.length || items.length > 50) throw fail(400, 'Choose between 1 and 50 product selections.');
   let base = 0, qrMin = 0, qrMax = 0, quoteRequired = false;
   const lines = items.map(item => {
     if (!item || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 999 || !Number.isInteger(item.additionalQr) || item.additionalQr < 0 || item.additionalQr > 20 || typeof item.destination !== 'string' || item.destination.length > 80) throw fail(400, 'Check the product quantities and QR options.');
-    const product = products.find(p => p.id === item.productId);
+    const product = catalog.find(p => p.id === item.productId);
     const variant = product?.variants.find(v => v.id === item.variantId);
     if (!product || !variant || !product.inquiryAvailability || ![...product.customizationOptions.destinations, 'To be discussed'].includes(item.destination)) throw fail(400, 'A product or configuration is no longer available. Please review your cart.');
     base += (variant.price ?? 0) * item.quantity;
@@ -27,6 +27,7 @@ function priceOrder(items) {
     quoteRequired ||= variant.price === null;
     return { productId: product.id, variantId: variant.id, name: product.name, variant: variant.name, image: product.images[0], unitPrice: variant.price, quantity: item.quantity, additionalQr: item.additionalQr, destination: item.destination };
   });
-  return { items: lines, estimate: { base, qrMin, qrMax, quoteRequired, currency: 'INR' } };
+  const shipping = 120;
+  return { items: lines, estimate: { base, qrMin, qrMax, shipping, totalMin: quoteRequired ? null : base + qrMin + shipping, totalMax: quoteRequired ? null : base + qrMax + shipping, quoteRequired, currency: 'INR' } };
 }
 module.exports = { priceOrder, cleanCustomer, UUID, transitions };

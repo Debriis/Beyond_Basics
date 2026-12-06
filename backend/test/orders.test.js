@@ -32,7 +32,7 @@ before(async () => {
 after(() => new Promise(resolve => server.close(resolve)));
 const request = (path, token, options = {}) => fetch(base + path, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } });
 test('server prices ignore client prices and preserve unknown bases and QR ranges', () => {
-  const result = priceOrder([card]); assert.equal(result.items[0].unitPrice, 400); assert.deepEqual(result.estimate, { base: 800, qrMin: 100, qrMax: 200, quoteRequired: false, currency: 'INR' });
+  const result = priceOrder([card]); assert.equal(result.items[0].unitPrice, 400); assert.deepEqual(result.estimate, { base: 800, qrMin: 100, qrMax: 200, shipping:120, totalMin:1020, totalMax:1120, quoteRequired: false, currency: 'INR' });
   const quote = priceOrder([{ ...card, productId: 'slanted-acrylic-stand', variantId: 'standard' }]); assert.equal(quote.items[0].unitPrice, null); assert.equal(quote.estimate.quoteRequired, true);
   for (const bad of [{ ...card, quantity: 0 }, { ...card, quantity: 1.5 }, { ...card, additionalQr: 21 }, { ...card, destination: '<script>' }, { ...card, variantId: 'missing' }]) assert.throws(() => priceOrder([bad]));
   assert.throws(() => cleanCustomer({ ...customer, pincode: '000000' }));
@@ -45,6 +45,8 @@ test('customer cannot access admin endpoints or elevate through a request body',
   assert.equal((await request('/admin/orders', 'customer')).status, 403);
   assert.equal((await request('/admin/orders/' + randomUUID(), 'customer', { method: 'PATCH', body: JSON.stringify({ role: 'admin', status: 'accepted', version: 0, note: '' }) })).status, 403);
   assert.equal((await request('/admin/summary', 'customer')).status, 403);
+  for(const path of ['/admin/analytics','/admin/customers','/admin/enquiries','/admin/catalog/products','/admin/catalog/content'])assert.equal((await request(path,'customer')).status,403);
+  assert.equal((await request('/admin/catalog/products/premium-nfc-card','customer',{method:'PUT',body:JSON.stringify({role:'admin',version:0,content:{}})})).status,403);
 });
 test('CAPTCHA is enforced; duplicate retries return the same saved request', async () => {
   const key = randomUUID(); const options = token => ({ method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify({ items: [card], customer, bulk: false, captchaToken: token }) });

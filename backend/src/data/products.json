@@ -2,9 +2,7 @@
   {
     "images": [
       "/products/charcoal/card-brand-gloss.png",
-      "/products/charcoal/card-brand-matte.png",
-      "/products/charcoal/card-custom-gloss.png",
-      "/products/charcoal/card-custom-matte.png"
+      "/products/charcoal/card-custom-gloss.png"
     ],
     "customizationOptions": {
       "additionalQrPrice": {
@@ -23,18 +21,19 @@
     "inquiryAvailability": true,
     "id": "premium-nfc-card",
     "slug": "premium-nfc-card",
-    "name": "Premium NFC Card",
+    "name": "Glossy NFC",
     "category": "NFC Business Cards",
-    "description": "Premium NFC cards designed to help your customers connect with your business instantly through a tap or QR scan.",
+    "description": "A premium glossy NFC card with a modern, professional appearance. Your identity, connected with a tap or QR scan.",
     "features": [
-      "Built-in NFC chip",
+      "Premium glossy finish",
+      "Modern and professional appearance",
+      "NFC-enabled digital connectivity",
       "QR code scanning",
-      "Custom business connectivity",
-      "Premium design",
-      "Easy sharing",
-      "Multiple destination options"
+      "Custom business identity"
     ],
-    "specifications": {},
+    "specifications": {
+      "finish": "Glossy"
+    },
     "variants": [
       {
         "id": "one-qr",
@@ -54,10 +53,66 @@
     },
     "cta": "Customize Your NFC Card",
     "imageDescriptions": [
-      "Beyond Basic card artwork — gloss example",
-      "Beyond Basic card artwork — matte example",
-      "Custom design card — gloss example",
-      "Custom design card — matte example"
+      "Beyond Basic glossy NFC card",
+      "Custom design glossy NFC card"
+    ]
+  },
+  {
+    "images": [
+      "/products/charcoal/card-brand-matte.png",
+      "/products/charcoal/card-custom-matte.png"
+    ],
+    "customizationOptions": {
+      "additionalQrPrice": {
+        "min": 50,
+        "max": 100
+      },
+      "destinations": [
+        "Google Reviews",
+        "Instagram",
+        "WhatsApp",
+        "Payments",
+        "Website",
+        "Business profile"
+      ]
+    },
+    "inquiryAvailability": true,
+    "id": "matte-nfc-card",
+    "slug": "matte-nfc-card",
+    "name": "Matte NFC",
+    "category": "NFC Business Cards",
+    "description": "A premium matte NFC card with anti-scratch protection and an elegant, professional appearance.",
+    "features": [
+      "Premium matte finish",
+      "Anti-scratch protection",
+      "Elegant and professional appearance",
+      "NFC-enabled digital connectivity",
+      "QR code scanning"
+    ],
+    "specifications": {
+      "finish": "Matte · anti-scratch"
+    },
+    "variants": [
+      {
+        "id": "one-qr",
+        "name": "1 QR Code",
+        "price": 400
+      },
+      {
+        "id": "two-qr",
+        "name": "2 QR Codes",
+        "price": 450
+      }
+    ],
+    "price": {
+      "currency": "INR",
+      "min": 400,
+      "max": 450
+    },
+    "cta": "Customize Your NFC Card",
+    "imageDescriptions": [
+      "Beyond Basic matte NFC card",
+      "Custom design matte NFC card"
     ]
   },
   {

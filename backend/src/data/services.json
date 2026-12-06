@@ -1,0 +1,117 @@
+[
+  {
+    "id": "brand-strategy",
+    "name": "Brand Strategy & Identity",
+    "description": "Strategy, identity and creative direction that give your brand a distinctive point of view.",
+    "icon": "Palette",
+    "offerings": [
+      "Brand development and positioning",
+      "Logo design",
+      "Visual identity systems",
+      "Brand guidelines",
+      "Creative direction",
+      "Packaging and merchandise design"
+    ],
+    "available": true,
+    "cta": "Discuss Your Project",
+    "price": null
+  },
+  {
+    "id": "social-growth",
+    "name": "Social Media & Organic Growth",
+    "description": "Build a consistent presence and meaningful audience relationships through considered content and organic growth.",
+    "icon": "MessagesSquare",
+    "offerings": [
+      "Social media management",
+      "Organic audience growth strategies",
+      "Content planning and scheduling",
+      "Community engagement",
+      "Social media optimization",
+      "Campaign strategy and execution",
+      "Performance analysis"
+    ],
+    "available": true,
+    "cta": "Discuss Your Project",
+    "price": null
+  },
+  {
+    "id": "creative-production",
+    "name": "Creative Production & Advertising",
+    "description": "Authentic, camera-shot advertisements and creative content, professionally produced from concept to final edit.",
+    "icon": "Camera",
+    "offerings": [
+      "Professional advertisement production",
+      "Camera-based commercial shoots",
+      "Brand promotional videos",
+      "Instagram Reels and short-form video production",
+      "Product photography and videography",
+      "Lifestyle and product shoots",
+      "Video editing and post-production",
+      "Creative storytelling",
+      "Organic content campaigns"
+    ],
+    "available": true,
+    "cta": "Discuss Your Project",
+    "price": null
+  },
+  {
+    "id": "content-copywriting",
+    "name": "Content & Copywriting",
+    "description": "Find a clear, compelling voice for every place your brand meets its audience.",
+    "icon": "PenTool",
+    "offerings": [
+      "Website content writing",
+      "Social media copywriting",
+      "Advertisement copywriting",
+      "Product descriptions",
+      "Brand storytelling",
+      "Scriptwriting",
+      "SEO-friendly content writing"
+    ],
+    "available": true,
+    "cta": "Discuss Your Project",
+    "price": null
+  },
+  {
+    "id": "web-digital",
+    "name": "Web & Digital Solutions",
+    "description": "Purpose-built digital experiences and practical technology that work for your business.",
+    "icon": "Monitor",
+    "offerings": [
+      "Custom website development",
+      "E-commerce website development",
+      "Landing page design",
+      "UI/UX design",
+      "Digital menus and QR-based menus",
+      "Portfolio and business websites",
+      "Custom dashboards",
+      "Web application development",
+      "NFC-enabled digital experiences",
+      "Website maintenance and optimization",
+      "Domain, hosting, and deployment assistance",
+      "Business workflow automation"
+    ],
+    "available": true,
+    "cta": "Discuss Your Project",
+    "price": null
+  },
+  {
+    "id": "graphic-design",
+    "name": "Graphic Design & Marketing Collateral",
+    "description": "A coherent visual language across your everyday communications and brand touchpoints.",
+    "icon": "Layers",
+    "offerings": [
+      "Posters and banners",
+      "Restaurant menu design",
+      "Business cards",
+      "Brochures and catalogues",
+      "Social media creatives",
+      "Promotional materials",
+      "Presentation design",
+      "Custom brand merchandise"
+    ],
+    "available": true,
+    "cta": "Discuss Your Project",
+    "price": null
+  }
+]
