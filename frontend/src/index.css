@@ -1138,7 +1138,8 @@ summary>svg{
   line-height:1.6;
 }
 .manifesto{
-  background:#111112;
+  background:var(--surface);
+  color:var(--text);
   border-block:1px solid var(--line);
   padding:32px var(--gutter);
   overflow:clip;
@@ -1168,7 +1169,7 @@ summary>svg{
 .manifesto-rule{
   position:absolute;
   height:1px;
-  background:#ffffff70;
+  background:var(--border-strong);
   left:35%;
   right:0;
   top:50%;
