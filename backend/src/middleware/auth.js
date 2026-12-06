@@ -6,7 +6,14 @@ async function authenticate(req, _res, next) {
     if (!token || token.length > 8192) throw fail(401, 'Please sign in to continue.');
     const db = req.app.locals.db || getSupabase();
     const { data, error } = await db.auth.getUser(token);
-    if (error || !data?.user || !data.user.email_confirmed_at) throw fail(401, 'Please sign in with a verified email address.');
+    if (error) {
+      // Classify connection failures without returning or logging upstream credentials/details.
+      if (/api[ _-]?key/i.test(error.message || '')) throw fail(503, 'The server Supabase connection needs attention. Please contact the studio.');
+      if (error.status >= 500 || error.name === 'AuthRetryableFetchError') throw fail(503, 'The account service is temporarily unreachable. Please retry.');
+      throw fail(401, 'Your session could not be verified. Please sign out and sign in again.');
+    }
+    if (!data?.user) throw fail(401, 'Please sign in to continue.');
+    if (!data.user.email_confirmed_at) throw fail(401, 'Please confirm your email address before continuing.');
     req.user = data.user; req.db = db;
     next();
   } catch (error) { next(error); }
