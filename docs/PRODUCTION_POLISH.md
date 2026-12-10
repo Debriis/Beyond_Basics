@@ -27,3 +27,5 @@ Production configuration and external services must be verified separately from 
 - Backend commit 7ff7bcc is live on Render; /api/health, /api/ready and /api/catalog returned 200.
 
 Remaining operational limits: external signup/reset email delivery and database restore drills need separate controlled verification; the lazy Three.js chunk remains large; no payment/expense/inventory ledger or image upload is configured.
+
+Final production verification: free Render Key Value is available, its internal connection was saved privately, and live admin cache monitoring confirmed Redis connected. Live requests use the actual Supabase records. GitHub frontend and backend checks passed after fixing the pre-existing workflow YAML scalar. Docker build/liveness/SIGTERM checks passed. See PRODUCTION_VERIFICATION.md for the full report and remaining limits.

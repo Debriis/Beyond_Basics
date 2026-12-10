@@ -17,6 +17,7 @@ import { RequireAuth } from './components/auth/RequireAuth'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { ProjectPage } from './pages/ProjectPage'
 import { DataSkeleton } from './components/ui/DataState'
+import { RouteErrorBoundary } from './components/ui/RouteErrorBoundary'
 import './workspace.css'
 
 const NFCShowcasePage=lazy(()=>import('./pages/NFCShowcasePage'))
@@ -51,7 +52,7 @@ function Site() {
     <a className="skip-link" href="#main">Skip to content</a>
     {!adminSurface&&<Navbar/>}
     <PageContainer id={adminSurface?undefined:'main'} tabIndex={-1}>
-      <Suspense fallback={<div className="workspace-page"><DataSkeleton variant={adminSurface?'dashboard':'form'} label="Opening your workspace"/></div>}><Routes>
+      <RouteErrorBoundary key={location.pathname}><Suspense fallback={<div className="workspace-page"><DataSkeleton variant={adminSurface?'dashboard':'form'} label="Opening your workspace"/></div>}><Routes>
         <Route path="/" element={<HomePage {...status}/>}/>
         <Route path="/nfc" element={<Suspense fallback={<div className="route-page"><DataSkeleton variant="detail" label="Opening the exhibition"/></div>}><NFCShowcasePage {...status}/></Suspense>}/>
         <Route path="/products" element={<ProductsPage {...status}/>}/>
@@ -83,7 +84,7 @@ function Site() {
         <Route path="/faq" element={<FAQPage {...status}/>}/>
         <Route path="/work" element={<WorkPage {...status}/>}/>
         <Route path="*" element={<NotFoundPage/>}/>
-      </Routes></Suspense>
+      </Routes></Suspense></RouteErrorBoundary>
     </PageContainer>
     {!adminSurface&&<Footer/>}
   </>
