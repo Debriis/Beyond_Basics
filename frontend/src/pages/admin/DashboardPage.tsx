@@ -9,6 +9,7 @@ import { usePageTitle } from '../../hooks/usePageTitle'
 import { orderStatuses, statusLabel } from '../../types/orders'
 import type { OrderStatus } from '../../types/orders'
 import { DataSkeleton, ErrorState, RefreshState } from '../../components/ui/DataState'
+import { CacheHealth } from './CacheHealth'
 export interface StudioOverview {
   from:string;to:string;timezone:string;orders:number;customers:number;knownOrderValue:number;quoteRequired:number;
   counts:Partial<Record<OrderStatus,number>>;openEnquiries:number;availableProducts:number;unavailableProducts:{id:string;name:string}[];
@@ -19,6 +20,7 @@ export interface StudioOverview {
 export function DashboardPage(){
   usePageTitle('Studio overview')
   const [params,setParams]=useSearchParams(),[measure,setMeasure]=useState<'orders'|'value'>('orders')
+  const [showCache,setShowCache]=useState(false)
   const fallback=dateRange(30),from=params.get('from')||fallback.from,to=params.get('to')||fallback.to,status=params.get('status')||'all',type=params.get('type')||'all'
   const query=useApiQuery<StudioOverview>('/admin/dashboard','dashboard',{from,to,status,type}),data=query.data
   function change(values:Record<string,string>){const next=new URLSearchParams(params);Object.entries(values).forEach(([key,value])=>value==='all'?next.delete(key):next.set(key,value));setParams(next)}
@@ -43,5 +45,6 @@ export function DashboardPage(){
       <section className="overview-panel"><header><h2>Most requested products</h2></header>{!data.topProducts.length?<p className="overview-empty">Product demand appears when orders arrive.</p>:<div className="overview-table-wrap"><table><thead><tr><th>Product</th><th className="number">Units</th><th className="number">Requests</th></tr></thead><tbody>{data.topProducts.map(product=><tr key={product.id}><td>{product.name}</td><td className="number">{product.units}</td><td className="number">{product.requests}</td></tr>)}</tbody></table></div>}</section></div>
       <section className="overview-current" aria-label="Current studio priorities"><Link to="/admin/enquiries"><MessageSquare size={19} aria-hidden="true"/><span><strong>{data.openEnquiries} open enquiries</strong>Across all dates</span></Link><Link to="/admin/products"><Package size={19} aria-hidden="true"/><span><strong>{data.availableProducts} products available</strong>{data.unavailableProducts.length?`${data.unavailableProducts.length} unavailable · review the collection`:'All published products are available'}</span></Link><Link className="workspace-button secondary" to="/admin/products">Manage collection</Link></section>
     </div>:null}
+    <details className="overview-cache" onToggle={event=>setShowCache(event.currentTarget.open)}><summary>Cache health</summary>{showCache&&<CacheHealth/>}</details>
   </section>
 }
