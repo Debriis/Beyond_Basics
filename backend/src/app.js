@@ -22,6 +22,7 @@ app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'd
 app.use('/api', routes);
 app.use('/api', require('./routes/studio'));
 app.use('/api', require('./routes/orders'));
+app.use('/api', require('./routes/finance'));
 app.use(notFound);
 app.use(errorHandler);
 module.exports = app;
