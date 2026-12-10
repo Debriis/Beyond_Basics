@@ -36,10 +36,8 @@ function applyFilters(query, filters) {
 }
 
 async function orderSummary(db) {
-  const statuses = Object.keys(transitions);
-  const results = await Promise.all(statuses.map(status => db.from('orders').select('id', { count: 'exact', head: true }).eq('status', status)));
-  if (results.some(result => result.error || !Number.isSafeInteger(result.count))) throw fail(503, 'Order totals could not be loaded. Please retry.');
-  const counts = Object.fromEntries(statuses.map((status, index) => [status, results[index].count]));
-  return { counts, total: Object.values(counts).reduce((sum, count) => sum + count, 0) };
+  const { data, error } = await db.rpc('studio_order_summary');
+  if (error || !Number.isSafeInteger(data?.total) || Object.keys(transitions).some(status => !Number.isSafeInteger(data?.counts?.[status]))) throw fail(503, 'Order totals could not be loaded. Please retry.');
+  return data;
 }
 module.exports = { PAGE_SIZE, orderFilters, searchExpression, applyFilters, orderSummary };

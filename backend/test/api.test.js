@@ -5,9 +5,14 @@ let server, base;
 before(async () => { server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); }); base = `http://127.0.0.1:${server.address().port}/api`; });
 after(() => new Promise(resolve => server.close(resolve)));
 test('all requested collection endpoints return consistent envelopes', async () => {
-  for (const route of ['health', 'profile', 'products', 'categories', 'projects', 'socials', 'faqs', 'services', 'branding']) {
+  for (const route of ['health', 'catalog', 'profile', 'products', 'categories', 'projects', 'socials', 'faqs', 'services', 'branding']) {
     const response = await fetch(`${base}/${route}`); assert.equal(response.status, 200); assert.ok((await response.json()).data);
   }
+});
+test('one bootstrap response preserves the complete catalog contract', async()=>{
+  const {data}=await(await fetch(`${base}/catalog`)).json();
+  assert.equal(data.products.length,4);assert.ok(data.services.length);assert.ok(data.profile.name);assert.ok(data.branding.tagline);
+  assert.deepEqual(data.categories,[...new Set(data.products.map(p=>p.category))]);
 });
 test('catalog retains exact prices, unknown prices, and QR ranges', async () => {
   const { data } = await (await fetch(`${base}/products`)).json();

@@ -6,6 +6,14 @@ const routes = require('./routes/catalog');
 const { notFound, errorHandler } = require('./middleware/errors');
 const { frontendOrigins } = require('./config/origins');
 const app = express();
+const { randomUUID } = require('node:crypto');
+const { log } = require('./services/log');
+app.disable('x-powered-by');
+app.use((req,res,next)=>{
+  req.requestId=randomUUID();res.set('X-Request-ID',req.requestId);
+  const start=performance.now();
+  res.on('finish',()=>{if(process.env.NODE_ENV==='production')log('info','http_request',{requestId:req.requestId,method:req.method,route:req.route?.path||'unmatched',status:res.statusCode,durationMs:Math.round(performance.now()-start)});});next();
+});
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: frontendOrigins() }));

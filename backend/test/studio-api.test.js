@@ -23,6 +23,7 @@ const db={auth:{getUser:async token=>({data:{user:['admin','customer'].includes(
     if(row.version!==p.p_version)return {error:{code:'P0001'}};
     assert.equal(p.p_actor,'admin');row.content=p.p_content;row.version++;return {data:structuredClone(row),error:null};
   }
+  if(name==='studio_update_enquiry'){const row=enquiries.find(e=>e.id===p.p_id);if(!row||row.version!==p.p_version)return {error:{code:'P0001'}};Object.assign(row,{status:p.p_status,version:row.version+1});return {data:structuredClone(row),error:null}}
   if(name==='studio_customers')return {data:{items:[],total:0,page:p.p_page,pageSize:25},error:null};
   return {data:{orders:0,customers:0,openEnquiries:enquiries.length,availableProducts:4,knownOrderValue:0,daily:[]},error:null};
 }};
@@ -62,4 +63,19 @@ test('admin analytics/customer routes paginate and public catalog fails closed o
   assert.equal((await request('/admin/customers?page=-1','admin')).status,400);
   app.locals.catalogDb={from(){return {select(){return this},eq(){return this},order(){return this},then(resolve){return Promise.resolve({data:null,error:{message:'Private database failure'}}).then(resolve)}}}};
   try{const response=await request('/products');assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/Private database failure/)}finally{app.locals.catalogDb=db}
+});
+
+test('Redis public reads are invalidated by real admin writes, while authorization is always checked', {skip:!process.env.TEST_REDIS_URL},async()=>{
+  const {createCache}=require('../src/services/cache');const cache=createCache({url:process.env.TEST_REDIS_URL,namespace:'bb-api-test:'+randomUUID()});app.locals.cache=cache;
+  try{
+    const row=entries.find(r=>r.id==='premium-nfc-card'),content=structuredClone(row.content);
+    const first=await(await request('/products')).json();await request('/products');assert.ok(cache.stats().hits>0);
+    content.variants[0].price=399;assert.equal((await request('/admin/catalog/products/'+row.id,'admin','PUT',{version:row.version,content})).status,200);
+    assert.equal((await(await request('/products')).json()).data.find(p=>p.id===row.id).variants[0].price,399);
+    assert.notEqual(first.data.find(p=>p.id===row.id).variants[0].price,399);
+    assert.equal((await request('/admin/dashboard','admin')).status,200);
+    assert.equal((await request('/admin/dashboard','customer')).status,403);
+    assert.equal((await request('/admin/cache','customer')).status,403);
+    assert.equal((await request('/admin/dashboard?from=2026-02-30','admin')).status,400);
+  }finally{delete app.locals.cache;await cache.close();}
 });

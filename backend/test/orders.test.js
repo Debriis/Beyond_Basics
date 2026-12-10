@@ -24,7 +24,7 @@ function query(table) {
   }; return builder;
 }
 before(async () => {
-  app.locals.db = { auth: { getUser: async token => ({ data: { user: users[token] || null }, error: null }) }, from: query };
+  app.locals.db = { auth: { getUser: async token => ({ data: { user: users[token] || null }, error: null }) }, from: query, async rpc(name){assert.equal(name,'studio_order_summary');const counts=Object.fromEntries(['new','accepted','in_production','ready','completed','declined','cancelled'].map(status=>[status,saved.filter(o=>o.status===status).length]));return {data:{counts,total:saved.length},error:null}} };
   app.locals.verifyCaptcha = async token => { verifications++; if (token !== 'verified-test-token') throw Object.assign(new Error('Verification failed'), { status: 400 }); };
   server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });
   base = `http://127.0.0.1:${server.address().port}/api`;

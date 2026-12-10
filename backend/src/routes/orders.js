@@ -5,6 +5,7 @@ const { priceOrder, cleanCustomer, UUID, transitions } = require('../services/or
 const { verifyCaptcha } = require('../services/captcha');
 const { PAGE_SIZE, orderFilters, applyFilters, orderSummary } = require('../services/admin-orders');
 const { readCatalog } = require('../services/catalog-store');
+const { cacheFor } = require('../services/cache');
 const router = Router();
 const fields = 'id,user_id,customer,items,estimate,status,bulk,created_at,updated_at,version,customer_note';
 const databaseError = () => fail(503, 'Orders are temporarily unavailable. Please retry.');
@@ -37,11 +38,12 @@ router.post('/orders', rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standard
     return res.json({ data: duplicate });
   }
   if (error) throw databaseError();
+  await cacheFor(req).invalidate('orders');
   res.status(201).json({ data });
 });
 router.use('/admin', requireAdmin);
 router.get('/admin/summary', async (req, res) => {
-  res.json({ data: await orderSummary(req.db) });
+  res.json({ data: await cacheFor(req).remember({resource:'order-summary',scope:`admin:${req.user.id}`,tags:['orders'],ttl:30},()=>orderSummary(req.db)) });
 });
 router.get('/admin/orders', async (req, res) => {
   const filters = orderFilters(req.query);
@@ -63,6 +65,7 @@ router.patch('/admin/orders/:id', async (req, res) => {
   if (error?.code === 'P0001') throw fail(409, 'This order changed, or that transition is unavailable. Refresh and try again.');
   if (error?.code === '42501') throw fail(403, 'Admin access is required.');
   if (error) throw databaseError();
+  await cacheFor(req).invalidate('orders');
   res.json({ data });
 });
 module.exports = router;

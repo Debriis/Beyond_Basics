@@ -14,9 +14,9 @@ test('admin search rejects PostgREST operators and unsupported filters', () => {
 
 test('dashboard counts use exact database totals rather than a capped row sample', async () => {
   const values = { new: 1400, accepted: 12, in_production: 8, ready: 3, completed: 2400, declined: 7, cancelled: 4 };
-  const db = { from(table) { assert.equal(table, 'orders'); return { select(_fields, options) { assert.deepEqual(options, { count: 'exact', head: true }); return { async eq(_key, status) { return { count: values[status], error: null }; } }; } }; } };
+  const db = { async rpc(name) { assert.equal(name,'studio_order_summary');return {data:{counts:values,total:3834},error:null} } };
   const summary = await orderSummary(db);
   assert.deepEqual(summary.counts, values); assert.equal(summary.total, 3834);
-  const broken = { from() { return { select() { return { eq() { return Promise.resolve({ count: null, error: { message: 'unavailable' } }); } }; } }; } };
+  const broken = { async rpc(){return {data:null,error:{message:'unavailable'}}} };
   await assert.rejects(orderSummary(broken), { status: 503 });
 });
