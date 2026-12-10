@@ -25,7 +25,7 @@ export function CartPage({data,error,retry}:DataPageProps) {
   usePageTitle('Your cart')
   const cart=useCart()
   const [params]=useSearchParams()
-  if(!data) return <CatalogStatus error={error} retry={retry}/>
+  if(!data) return <CatalogStatus error={error} retry={retry} variant="form"/>
   const rows=resolveCart(cart.items,data.products)
   const missing=rows.length!==cart.items.length
   return <section className="route-page cart-page"><header className="page-heading"><h1>YOUR<br/>SELECTION.</h1><p>Considered objects.<br/>Ready for your brand.</p></header>{!cart.items.length?<EmptyCart/>:<div className="order-layout"><div>{missing&&<div role="alert" className="ordering-notice"><p>An item is no longer available. Clear your cart and choose again.</p><button className="text-button" onClick={cart.clear}>Clear unavailable cart</button></div>}{rows.map(({item,product,variant})=><article className="cart-line" key={cartKey(item)}><Link to={`/products/${product.slug}`}><img src={product.images[0]} alt={product.name}/></Link><div><Link className="cart-product-name" to={`/products/${product.slug}`}>{product.name}</Link><p>{variant.name} · {variant.price===null?'Quote required':`${money(variant.price)} each`}</p><p>{item.additionalQr} extra QR / item · {item.destination}</p><label>Quantity<input type="number" min="1" max="999" value={item.quantity} onChange={event=>cart.quantity(cartKey(item),Number(event.target.value))}/></label><button className="remove-item" onClick={()=>cart.remove(cartKey(item))} aria-label={`Remove ${product.name}, ${variant.name}`}><Trash2 size={15}/>Remove</button></div></article>)}<Link className="text-button" to="/products">Keep exploring</Link></div><aside><Estimate data={data}/>{!missing&&<Link className="solid-button" to={`/checkout${params.get('type')==='bulk'?'?type=bulk':''}`}>Buy now </Link>}<p className="order-note">Next: your details and security verification, then submit your request.</p></aside></div>}</section>
@@ -43,7 +43,7 @@ export function CheckoutPage({data,error,retry}:DataPageProps) {
   const submissionKey=useRef(crypto.randomUUID())
   const [prepared,setPrepared]=useState('')
   const [formError,setFormError]=useState('')
-  if(!data) return <CatalogStatus error={error} retry={retry}/>
+  if(!data) return <CatalogStatus error={error} retry={retry} variant="form"/>
   const rows=resolveCart(cart.items,data.products)
   function update(field:keyof Customer,value:string) {setPrepared('');submissionKey.current=crypto.randomUUID();setCustomer(current=>({...current,[field]:value}))}
   async function review(event: FormEvent<HTMLFormElement>) {
@@ -72,7 +72,7 @@ export function BulkOrderPage({data,error,retry}:DataPageProps) {
   const [quantity,setQuantity]=useState(10)
   const [added,setAdded]=useState(false)
   const cart=useCart()
-  if(!data) return <CatalogStatus error={error} retry={retry}/>
+  if(!data) return <CatalogStatus error={error} retry={retry} variant="form"/>
   const available=data.products.filter(item=>item.inquiryAvailability)
   const product=available.find(item=>item.id===productId)||available[0]
   if(!product)return <section className="route-page"><h1>Products are being updated.</h1><Link to="/studio">Contact the studio</Link></section>

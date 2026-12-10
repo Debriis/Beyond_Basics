@@ -1,4 +1,7 @@
 // Development-only visual fixture. Not imported by the production application.
+import {QueryClientProvider} from '@tanstack/react-query'
+import {queryClient} from '../src/services/queryClient'
+import {dateRange} from '../src/utils/dashboard'
 import {createRoot} from 'react-dom/client'
 import {MemoryRouter,Routes,Route} from 'react-router-dom'
 import {AxiosError} from 'axios'
@@ -24,8 +27,12 @@ const auth={session:{user:{id:'qa-admin',email:'admin@example.test'}},loading:fa
 const entries=[...products.map((content,i)=>({id:content.id,kind:'products',version:0,content,position:i})),...services.map((content,i)=>({id:content.id,kind:'services',version:0,content,position:i})),{id:'branding',kind:'branding',version:0,content:branding,position:0}]
 api.defaults.adapter=async config=>{
   if(params.has('error'))throw new AxiosError('QA connection error','ERR_NETWORK',config)
+  if(params.has('slow'))await new Promise(resolve=>setTimeout(resolve,5000))
   let data
-  if(config.url==='/admin/analytics')data={orders:14,customers:9,openEnquiries:3,availableProducts:4,knownOrderValue:16880,daily:Array.from({length:30},(_,i)=>({day:`2026-11-${String(i+1).padStart(2,'0')}`,orders:i%4===0?2:i%3===0?1:0}))}
+  if(config.url==='/admin/dashboard'){
+    const range=dateRange(30),daily=Array.from({length:30},(_,i)=>{const d=new Date(range.from);d.setUTCDate(d.getUTCDate()+i);return {day:d.toISOString().slice(0,10),orders:i%4===0?2:i%3===0?1:0,value:i%4===0?1640:i%3===0?520:0}})
+    data={...range,timezone:'Asia/Kolkata',orders:params.has('empty')?0:24,customers:9,openEnquiries:3,availableProducts:4,knownOrderValue:16880,quoteRequired:3,counts:params.has('empty')?{}:{new:7,accepted:4,in_production:6,ready:2,completed:3,cancelled:1,declined:1},unavailableProducts:[],daily:params.has('empty')?daily.map(d=>({...d,orders:0,value:0})):daily,recent:params.has('empty')?[]:Array.from({length:5},(_,i)=>({id:`a0000000-0000-4000-8000-00000000000${i}`,name:['Test Studio','Local Design Co.','Example Collective','Test Customer','Example Bakery'][i],status:['new','accepted','in_production','ready','completed'][i],bulk:i%2===0,created_at:new Date().toISOString(),value:520+i*350,quoteRequired:i===3,units:i+1})),topProducts:params.has('empty')?[]:products.map((p,i)=>({id:p.id,name:p.name,units:12-i*2,requests:8-i}))}
+  }else if(config.url==='/admin/analytics')data={orders:14,customers:9,openEnquiries:3,availableProducts:4,knownOrderValue:16880,daily:Array.from({length:30},(_,i)=>({day:`2026-11-${String(i+1).padStart(2,'0')}`,orders:i%4===0?2:i%3===0?1:0}))}
   else if(config.url?.startsWith('/admin/catalog/')){
     const kind=config.url.split('/')[3]
     data=entries.filter(row=>kind==='content'?row.kind==='branding':row.kind===kind)
@@ -39,4 +46,4 @@ api.defaults.adapter=async config=>{
   else throw new Error(`Unknown QA request: ${config.url}`)
   return {data:{data},status:200,statusText:'QA only',headers:{},config}
 }
-createRoot(document.getElementById('root')!).render(<ThemeProvider><AuthContext.Provider value={auth}><div style={{padding:10,textAlign:'center',fontSize:13,background:'#eee9df',color:'#171717'}}>LOCAL DESIGN CHECK · synthetic activity · no production submissions</div><MemoryRouter initialEntries={[`/admin/${view}`]}><Routes><Route path="/admin" element={<AdminLayout/>}><Route path="dashboard" element={<DashboardPage/>}/><Route path="products" element={<CatalogManager kind="products"/>}/><Route path="services" element={<CatalogManager kind="services"/>}/><Route path="content" element={<CatalogManager kind="content"/>}/><Route path="customers" element={<PeopleManager kind="customers"/>}/><Route path="enquiries" element={<PeopleManager kind="enquiries"/>}/></Route></Routes></MemoryRouter></AuthContext.Provider></ThemeProvider>)
+createRoot(document.getElementById('root')!).render(<QueryClientProvider client={queryClient}><ThemeProvider><AuthContext.Provider value={auth}><div style={{padding:10,textAlign:'center',fontSize:13,background:'#eee9df',color:'#171717'}}>LOCAL DESIGN CHECK · synthetic activity · no production submissions</div><MemoryRouter initialEntries={[`/admin/${view}`]}><Routes><Route path="/admin" element={<AdminLayout/>}><Route path="dashboard" element={<DashboardPage/>}/><Route path="products" element={<CatalogManager kind="products"/>}/><Route path="services" element={<CatalogManager kind="services"/>}/><Route path="content" element={<CatalogManager kind="content"/>}/><Route path="customers" element={<PeopleManager kind="customers"/>}/><Route path="enquiries" element={<PeopleManager kind="enquiries"/>}/></Route></Routes></MemoryRouter></AuthContext.Provider></ThemeProvider></QueryClientProvider>)

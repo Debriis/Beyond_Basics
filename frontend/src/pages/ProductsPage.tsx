@@ -8,11 +8,12 @@ import type { CatalogData } from '../types'
 import { Dialog } from '../components/ui/Dialog'
 import { money } from '../utils/inquiry'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { DataSkeleton, ErrorState } from '../components/ui/DataState'
 import { CatalogCard } from '../components/products/CatalogCard'
 
 export interface DataPageProps { data: CatalogData | null; error: boolean; retry: () => void }
-export function CatalogStatus({error,retry}: Pick<DataPageProps, 'error'|'retry'>) {
-  return <div className="api-status" role="status"><h2>{error?'The collection is unavailable.':'Loading the collection…'}</h2>{error&&<><p>Please retry, or message us directly.</p><button className="text-button" onClick={retry}>Retry connection </button><a href="https://www.instagram.com/beyondbasic.af/" target="_blank" rel="noopener noreferrer">Message Beyond Basic</a></>}</div>
+export function CatalogStatus({error,retry,variant='cards'}: Pick<DataPageProps, 'error'|'retry'>&{variant?:'cards'|'table'|'detail'|'form'}) {
+  return error?<ErrorState message="The collection could not load. Check your connection and try again." retry={retry}><a className="workspace-text-button" href="https://www.instagram.com/beyondbasic.af/" target="_blank" rel="noopener noreferrer">Contact the studio</a></ErrorState>:<DataSkeleton variant={variant} label="Loading the collection"/>
 }
 export function ProductsPage({data,error,retry}:DataPageProps) {
   usePageTitle('Products')
@@ -42,7 +43,7 @@ export function ProductDetailPage({data,error,retry}:DataPageProps) {
     const animation=gsap.fromTo(gallery.current.querySelector('img'),{opacity:.35,scale:1.035},{opacity:1,scale:1,duration:.55,ease:'power3.out',clearProps:'transform,opacity'})
     return()=>{animation.revert()}
   },[imageIndex,hasData])
-  if (!data) return <CatalogStatus error={error} retry={retry}/>
+  if (!data) return <CatalogStatus error={error} retry={retry} variant="detail"/>
   if (!product) return <section className="route-page"><h1>Product not found.</h1><Link className="text-button" to="/products">Back to products </Link></section>
   const variant=product.variants.find(item=>item.id===variantId)||product.variants[0]
   const selectedImage=product.images[imageIndex]||product.images[0]

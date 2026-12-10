@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import axios from 'axios'
 import { api, apiError } from '../../services/api'
 import { nextStatuses, statusLabel } from '../../types/orders'
 import type { SavedOrder, OrderStatus, OrderEvent } from '../../types/orders'
+import { useApiQuery } from '../../hooks/useApiQuery'
+import { DataSkeleton, ErrorState } from '../ui/DataState'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { OrderDetails } from './OrderDetails'
 
 export function ManageOrder({ order, onUpdated, onRefresh }: {
@@ -12,18 +15,11 @@ export function ManageOrder({ order, onUpdated, onRefresh }: {
   const [status, setStatus] = useState<OrderStatus>(nextStatuses[order.status][0] || order.status)
   const [note, setNote] = useState(''), [busy, setBusy] = useState(false)
   const [error, setError] = useState(''), [conflict, setConflict] = useState(false)
-  const [history, setHistory] = useState<OrderEvent[]>([]), [historyError, setHistoryError] = useState('')
-  const [historyAttempt, setHistoryAttempt] = useState(0), [copied, setCopied] = useState(false)
-  useEffect(() => {
-    const controller = new AbortController()
-    api.get(`/admin/orders/${order.id}/history`, { signal: controller.signal })
-      .then(({ data }) => { setHistory(data.data); setHistoryError('') })
-      .catch(error => { if (!controller.signal.aborted) setHistoryError(apiError(error)) })
-    return () => controller.abort()
-  }, [order.id, order.version, historyAttempt])
-
-  async function update(event: FormEvent) {
-    event.preventDefault()
+  const query=useApiQuery<OrderEvent[]>(`/admin/orders/${order.id}/history`,'history',{id:order.id,version:order.version}),history=query.data||[]
+  const [copied,setCopied]=useState(false),[confirm,setConfirm]=useState(false)
+  function update(event:FormEvent){event.preventDefault();if(status==='declined'||status==='cancelled'){setConfirm(true);return}void save()}
+  async function save() {
+    setConfirm(false)
     if (busy) return
     setBusy(true); setError(''); setConflict(false)
     try {
@@ -40,6 +36,7 @@ export function ManageOrder({ order, onUpdated, onRefresh }: {
   }
   return <div className="workspace-panel admin-detail">
     <div className="admin-reference"><span>Full reference: {order.id}</span><button className="workspace-text-button" onClick={copyReference}>{copied ? 'Copied' : 'Copy reference'}</button></div>
+    {confirm&&<ConfirmDialog title={`Mark this order as ${statusLabel[status].toLowerCase()}?`} message="This closes the request. The customer will see this status and your note in their account." action={`Confirm ${statusLabel[status].toLowerCase()}`} onClose={()=>setConfirm(false)} onConfirm={()=>void save()}/>}
     <OrderDetails order={order}/>
     <div className="admin-contact-actions">
       <a className="workspace-button secondary" href={`tel:${order.customer.phone.replace(/[^+\d]/g, '')}`}>Call customer</a>
@@ -55,7 +52,8 @@ export function ManageOrder({ order, onUpdated, onRefresh }: {
     </form> : <p className="workspace-feedback">This order is {statusLabel[order.status].toLowerCase()}.</p>}
     <section className="order-history" aria-label="Order history"><h3>Order history</h3>
       <div><strong>Request received</strong><p>{new Date(order.created_at).toLocaleString('en-IN')}</p></div>
-      {historyError && <div role="alert"><p>{historyError}</p><button className="workspace-text-button" onClick={() => setHistoryAttempt(value => value + 1)}>Retry history</button></div>}
+      {query.isError&&<ErrorState message={apiError(query.error)} retry={()=>void query.refetch()}/>}
+      {query.isPending&&<DataSkeleton label="Loading order history"/>}
       {history.map(event => <div key={event.id}><strong>{statusLabel[event.from_status]} to {statusLabel[event.to_status]}</strong><p>{new Date(event.created_at).toLocaleString('en-IN')}</p>{event.note && <p>{event.note}</p>}</div>)}
     </section>
   </div>

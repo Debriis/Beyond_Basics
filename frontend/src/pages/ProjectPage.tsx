@@ -12,7 +12,7 @@ export function ProjectPage({data,error,retry}:DataPageProps) {
   const [form,setForm]=useState({name:'',email:'',phone:'',business:'',serviceId:params.get('service')||'',message:''})
   const [token,setToken]=useState(''),[reset,setReset]=useState(0),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[failure,setFailure]=useState('')
   const key=useRef(crypto.randomUUID())
-  if(!data)return <CatalogStatus error={error} retry={retry}/>
+  if(!data)return <CatalogStatus error={error} retry={retry} variant="form"/>
   const services=data.services.filter(service=>service.available)
   const selected=services.some(s=>s.id===form.serviceId)?form.serviceId:services[0]?.id||''
   const update=(field:keyof typeof form,value:string)=>{setForm(current=>({...current,[field]:value}));key.current=crypto.randomUUID()}
