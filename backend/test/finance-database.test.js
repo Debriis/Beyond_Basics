@@ -12,6 +12,7 @@ before(async()=>{
   for(const migration of ['202611280001_orders.sql','202612070001_studio.sql','202612070002_studio_seed.sql','202612100001_production_overview.sql'])await db.exec(readFileSync(resolve(__dirname,'../../supabase/migrations',migration),'utf8'));
   await db.query("insert into public.orders(id,user_id,idempotency_key,customer,items,estimate,status,updated_at) values($1,$2,gen_random_uuid(),'{}',$3,$4,'completed','1999-01-01T00:00:00Z')",[legacy,customer,[{productId:'premium-nfc-card',variantId:'one-qr',name:'Historic card',quantity:1,unitPrice:350,additionalQr:1}],{base:350}]);
   await db.exec(readFileSync(resolve(__dirname,'../../supabase/migrations/202612100002_financial_analytics.sql'),'utf8'));
+  await db.exec(readFileSync(resolve(__dirname,'../../supabase/migrations/202612100003_independent_financial_totals.sql'),'utf8'));
   await db.query('insert into public.admin_users(user_id) values($1)',[admin]);
 });
 after(async()=>db.close());
@@ -89,4 +90,12 @@ test('zero-price and loss orders conserve shared paise without division by zero 
   assert.equal(m.contributionProfit,-306);assert.equal(m.revenue,1);
   doc.shippingRevenue=0;m=(await db.query('select public.studio_finance_metrics($1) m',[doc])).rows[0].m;
   assert.equal(m.contributionMargin,null);assert.equal(m.grossMargin,null);assert.equal(m.contributionProfit,-307);
+});
+
+test('known order expenses remain reportable when quoted revenue or its allocation is unknown',async()=>{
+  const doc={lines:[{index:0,productId:'quoted',quantity:1,unitRevenue:null,manufacturing:100,packaging:10,additional:0}],discount:0,shippingRevenue:120,shippingCost:70,processingFee:0,orderAdditional:0};
+  const m=(await db.query('select public.studio_finance_metrics($1) m',[doc])).rows[0].m;
+  assert.equal(m.cost,180);assert.equal(m.cogs,100);assert.equal(m.revenue,null);assert.equal(m.grossProfit,null);assert.equal(m.contributionProfit,null);
+  const lines=(await db.query('select * from public.studio_finance_lines($1)',[doc])).rows;
+  assert.equal(lines[0].fulfillment_share,null);assert.equal(lines[0].profit,null);
 });

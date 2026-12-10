@@ -21,7 +21,7 @@
 - [x] Integrate monthly charts, product economics and order profitability/editor.
 - [x] Test missing data, rounding, loss, discounts, historical snapshots and access isolation.
 - [x] Finish responsive interaction checks and production build verification.
-- [ ] Apply additive migration and deploy backend before frontend.
+- [x] Apply additive migrations and deploy backend before frontend.
 
 Taste is not installed. Impeccable is used under the user's prior approval; the existing studio visual language is retained.
 
@@ -31,7 +31,7 @@ No new pages or runtime dependencies were introduced. The monthly overview is pa
 
 The new `backend/src/routes/finance.js` endpoints are under `/api/admin/finance`: `monthly`, `products/:id` and `orders/:id`. Product costs and order actuals are saved through versioned PUTs; every correction requires a source/reason and writes an audit event in the same database transaction. A stale editor receives HTTP 409. Price validation uses integer paise, while target margin uses basis points.
 
-Migration `202612100002_financial_analytics.sql` adds `studio_product_costs`, `studio_order_financials`, `studio_finance_events`, the insert/completion triggers, calculation/aggregation functions and service-only write functions. RLS permits authorized admin reads and blocks customer reads; browser roles cannot write or invoke the financial RPCs. Customer order JSON and public catalog responses never contain private costs. Membership is checked on every HTTP request before any cache lookup.
+Migration `202612100002_financial_analytics.sql` adds `studio_product_costs`, `studio_order_financials`, `studio_finance_events`, the insert/completion triggers, calculation/aggregation functions and service-only write functions. Migration `202612100003_independent_financial_totals.sql` keeps known order expenses available independently of missing quoted revenue; product allocations remain unavailable until their weights are known. Both are additive and applied. RLS permits authorized admin reads and blocks customer reads; browser roles cannot write or invoke the financial RPCs. Customer order JSON and public catalog responses never contain private costs. Membership is checked on every HTTP request before any cache lookup.
 
 ## Cache policy
 
@@ -49,11 +49,13 @@ The displayed maximum discount is a **break-even ceiling for recorded variable c
 
 ## Verification and release
 
-On 10 December 2026, the backend suite passed **51/51** tests, including real Redis hits, invalidation, stale-read fencing and outage fallback, HTTP role guards, private-table RLS, SQL allocations and history preservation. The frontend suite passed **34/34** tests, including exact money input and financial query invalidation. Impeccable changed-file detection returned no findings.
+On 10 December 2026, the backend suite passed **52/52** tests, including real Redis hits, invalidation, stale-read fencing and outage fallback, HTTP role guards, private-table RLS, SQL allocations, history preservation and costs independent of unknown revenue. The frontend suite passed **34/34** tests, including exact money input and financial query invalidation. Impeccable changed-file detection returned no findings.
 
 The additive migration was applied to the configured Supabase project. A read-only check confirmed one private snapshot for the one existing order and no invented product cost records. Its incomplete December revenue/costs correctly remain null. No real order or catalog price was changed for testing. Backend commit `b9efd22` deployed successfully on Render; the health check returned 200 and the anonymous finance request returned 401.
 
 Frontend lint, TypeScript and the production environment guard/build passed. The existing lazy-loaded Three.js bundle still produces the >500 kB Vite warning; financial charts add no charting dependency and remain split from the storefront. Desktop/mobile screenshots and browser checks covered unit-cost editing, variant switching, selectable months, incomplete data and the order expense chart/editor. Initial skeleton/error variants are exercised through the development-only QA adapters.
+
+The Vercel financial interface was verified against real authenticated records in all three integrated screens, without console errors. The current catalog price remained ₹349 while an older order retained its ₹350 snapshot. Unconfirmed quote prices and missing costs remained unavailable. Private cost entry controls opened correctly; no financial amounts were invented or saved to production during verification. GitHub frontend/backend CI and the Vercel deployment checks passed for release `d610161`. The final follow-up adds the independent-total regression test, clearer empty-state copy and specifically matched financial skeletons.
 
 Required environment variables are unchanged: the existing server-side `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `REDIS_URL`, production origins and CAPTCHA settings, plus existing frontend `VITE_API_URL`, Supabase publishable configuration and `VITE_TURNSTILE_SITE_KEY`. Never use a server secret in a Vite variable.
 
