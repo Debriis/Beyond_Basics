@@ -19,8 +19,9 @@ export function clearAdminQueries() {
   queryClient.removeQueries({ predicate })
 }
 export function invalidateAfterWrite(path: string) {
-  const resources = path.startsWith('/admin/catalog') ? ['catalog', 'dashboard', 'analytics']
-    : /^\/(admin\/)?orders(\/|$)/.test(path) ? ['orders', 'summary', 'history', 'dashboard', 'analytics', 'customers']
+  const resources = path.startsWith('/admin/finance') ? ['finance-monthly','finance-product','finance-order']
+    : path.startsWith('/admin/catalog') ? ['catalog', 'dashboard', 'analytics', 'finance-product']
+    : /^\/(admin\/)?orders(\/|$)/.test(path) ? ['orders', 'summary', 'history', 'dashboard', 'analytics', 'customers', 'finance-monthly','finance-product','finance-order']
     : /^\/(admin\/)?enquiries(\/|$)/.test(path) ? ['enquiries', 'dashboard', 'analytics'] : []
   if (path.startsWith('/admin/catalog')) void queryClient.invalidateQueries({ queryKey: queryKeys.catalog })
   return queryClient.invalidateQueries({ predicate: query => query.queryKey[0] === 'private' && resources.includes(String(query.queryKey[3])) })

@@ -7,6 +7,7 @@ import type { SavedOrder, OrderStatus, OrderEvent } from '../../types/orders'
 import { useApiQuery } from '../../hooks/useApiQuery'
 import { DataSkeleton, ErrorState } from '../ui/DataState'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
+import { OrderFinance } from '../finance/OrderFinance'
 import { OrderDetails } from './OrderDetails'
 
 export function ManageOrder({ order, onUpdated, onRefresh }: {
@@ -38,6 +39,7 @@ export function ManageOrder({ order, onUpdated, onRefresh }: {
     <div className="admin-reference"><span>Full reference: {order.id}</span><button className="workspace-text-button" onClick={copyReference}>{copied ? 'Copied' : 'Copy reference'}</button></div>
     {confirm&&<ConfirmDialog title={`Mark this order as ${statusLabel[status].toLowerCase()}?`} message="This closes the request. The customer will see this status and your note in their account." action={`Confirm ${statusLabel[status].toLowerCase()}`} onClose={()=>setConfirm(false)} onConfirm={()=>void save()}/>}
     <OrderDetails order={order}/>
+    <OrderFinance orderId={order.id}/>
     <div className="admin-contact-actions">
       <a className="workspace-button secondary" href={`tel:${order.customer.phone.replace(/[^+\d]/g, '')}`}>Call customer</a>
       {order.customer.email && <a className="workspace-button secondary" href={`mailto:${encodeURIComponent(order.customer.email)}`}>Email customer</a>}

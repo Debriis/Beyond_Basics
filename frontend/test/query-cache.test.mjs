@@ -23,6 +23,10 @@ test('logout cancels private work and removes all user scopes while preserving p
   clearPrivateQueries();assert.equal(queryClient.getQueryData(a),undefined);assert.equal(queryClient.getQueryData(b),undefined);assert.deepEqual(queryClient.getQueryData(queryKeys.catalog),['public'])
   assert.notDeepEqual(a,queryKeys.private('b','customer','orders'))
 })
+test('cost updates invalidate monthly, product and order profitability without exposing the public catalog',async()=>{
+  const keys=['finance-monthly','finance-product','finance-order'].map(r=>queryKeys.private('admin','admin',r));keys.forEach(k=>queryClient.setQueryData(k,{value:1}));queryClient.setQueryData(queryKeys.catalog,{products:[]});
+  await invalidateAfterWrite('/admin/finance/products/card/one-qr');keys.forEach(k=>assert.equal(queryClient.getQueryState(k).isInvalidated,true));assert.equal(queryClient.getQueryState(queryKeys.catalog).isInvalidated,false);
+});
 test('overview presets use India calendar boundaries across months and leap days',()=>{
   assert.deepEqual(dateRange(7,new Date('2026-12-09T19:00:00Z')),{from:'2026-12-04',to:'2026-12-10'})
   assert.deepEqual(dateRange(7,new Date('2028-03-01T00:00:00Z')),{from:'2028-02-24',to:'2028-03-01'})

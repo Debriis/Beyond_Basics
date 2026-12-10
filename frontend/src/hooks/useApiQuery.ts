@@ -9,6 +9,6 @@ export function useApiQuery<T>(path: string, resource: string, params: object = 
     queryFn: async ({ signal }) => (await api.get<{ data: T }>(path, { params, signal })).data.data,
     enabled: Boolean(user) && (scope === 'customer' || auth.isAdmin),
     placeholderData: (previous, query) => query?.queryKey[1] === user && query.queryKey[2] === scope ? previous : undefined,
-    refetchInterval: resource === 'dashboard' ? 60_000 : false,
+    refetchInterval: ['dashboard','finance-monthly'].includes(resource) ? 60_000 : false,
   })
 }

@@ -20,7 +20,7 @@
 - [x] Add guarded cached API endpoints and targeted invalidation.
 - [x] Integrate monthly charts, product economics and order profitability/editor.
 - [x] Test missing data, rounding, loss, discounts, historical snapshots and access isolation.
-- [ ] Finish responsive interaction checks and production build verification.
+- [x] Finish responsive interaction checks and production build verification.
 - [ ] Apply additive migration and deploy backend before frontend.
 
 Taste is not installed. Impeccable is used under the user's prior approval; the existing studio visual language is retained.
@@ -51,7 +51,9 @@ The displayed maximum discount is a **break-even ceiling for recorded variable c
 
 On 10 December 2026, the backend suite passed **51/51** tests, including real Redis hits, invalidation, stale-read fencing and outage fallback, HTTP role guards, private-table RLS, SQL allocations and history preservation. The frontend suite passed **34/34** tests, including exact money input and financial query invalidation. Impeccable changed-file detection returned no findings.
 
-The additive migration was applied to the configured Supabase project. A read-only check confirmed one private snapshot for the one existing order and no invented product cost records. Its incomplete December revenue/costs correctly remain null. No real order or catalog price was changed for testing.
+The additive migration was applied to the configured Supabase project. A read-only check confirmed one private snapshot for the one existing order and no invented product cost records. Its incomplete December revenue/costs correctly remain null. No real order or catalog price was changed for testing. Backend commit `b9efd22` deployed successfully on Render; the health check returned 200 and the anonymous finance request returned 401.
+
+Frontend lint, TypeScript and the production environment guard/build passed. The existing lazy-loaded Three.js bundle still produces the >500 kB Vite warning; financial charts add no charting dependency and remain split from the storefront. Desktop/mobile screenshots and browser checks covered unit-cost editing, variant switching, selectable months, incomplete data and the order expense chart/editor. Initial skeleton/error variants are exercised through the development-only QA adapters.
 
 Required environment variables are unchanged: the existing server-side `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `REDIS_URL`, production origins and CAPTCHA settings, plus existing frontend `VITE_API_URL`, Supabase publishable configuration and `VITE_TURNSTILE_SITE_KEY`. Never use a server secret in a Vite variable.
 

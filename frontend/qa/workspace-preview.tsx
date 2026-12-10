@@ -36,6 +36,10 @@ api.defaults.adapter=async config=>{
  if(offline)fail(503,'Test connection unavailable. Retry when the fixture is online.')
  let data
  if(config.url==='/account')data={id:'fixture-user',email:'admin@example.test',isAdmin:mode!=='denied'}
+ else if(config.url.startsWith('/admin/finance/orders/')){
+  const order=orders.find(o=>o.id===config.url.split('/')[4])||orders[0],quantity=order.items[0].quantity,revenue=quantity*40000+12000,cost=quantity*11000+8100,cogs=quantity*10000
+  data={record:{version:0,recognized_at:order.status==='completed'?order.updated_at:null,source:'created',document:{lines:[{index:0,productId:'premium-nfc-card',variantId:'two-qr',name:'Premium NFC Card',quantity,unitRevenue:40000,manufacturing:10000,packaging:1000,additional:0,costVersion:0}],discount:0,shippingRevenue:12000,shippingCost:8000,processingFee:100,orderAdditional:0}},metrics:{revenue,cost,cogs,grossProfit:revenue-cogs,contributionProfit:revenue-cost,grossMargin:(revenue-cogs)/revenue*100,contributionMargin:(revenue-cost)/revenue*100,netProfit:null},contributions:[{line_index:0,product_id:'premium-nfc-card',name:'Premium NFC Card',quantity,unit_revenue:40000,revenue,cost,cogs,gross_profit:revenue-cogs,profit:revenue-cost,discount_share:0,shipping_revenue_share:12000,fulfillment_share:8100}]}
+ }
  else if(config.method==='patch'){
   const order=orders.find(order=>config.url===`/admin/orders/${order.id}`),body=JSON.parse(config.data)
   if(!order)fail(404,'Order not found.')
