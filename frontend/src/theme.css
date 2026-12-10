@@ -2,6 +2,7 @@
 :root{
   --bg:#080808;--surface:#141414;--surface-raised:#252525;--field:#1b1b1b;
   --text:#f5f5f5;--muted:#aaa;--line:#ffffff29;--border-strong:#777;
+  --brand-ink:#f5f5f5;--brand-accent:#ff1616;
   --action-bg:#f3f0e9;--action-text:#171717;--action-hover:#d8d5ce;
   --nav-bg:#080808f5;--wash:#ffffff0c;--wash-strong:#ffffff17;--workspace-bg:#111914;
   --focus:#d8b56a;--gold:var(--text);
@@ -13,6 +14,7 @@
 :root[data-theme=light]{
   --bg:#f7f5ef;--surface:#fff;--surface-raised:#eae7df;--field:#fff;
   --text:#171717;--muted:#595953;--line:#17171730;--border-strong:#85837c;
+  --brand-ink:#171717;--brand-accent:#c90000;
   --action-bg:#171717;--action-text:#f7f5ef;--action-hover:#383832;
   --nav-bg:#f7f5eff5;--wash:#1717170a;--wash-strong:#17171717;--workspace-bg:#f7f5ef;
   --focus:#795b20;--nfc-stage:#e5ece5;

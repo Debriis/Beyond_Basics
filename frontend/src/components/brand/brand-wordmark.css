@@ -1,0 +1,7 @@
+.brand-beyond{color:var(--brand-ink,var(--text))}
+.brand-basic{color:var(--brand-accent)}
+.brand-wordmark{display:inline-flex;align-items:baseline;gap:.15em;font-family:'Anton',sans-serif;font-size:24px;font-weight:400;line-height:1.15;letter-spacing:-.035em;white-space:nowrap}
+.wordmark .brand-wordmark{font-size:24px}
+.admin-sidebar .wordmark .brand-wordmark{font-size:22px}
+.hero .hero-period{color:inherit}
+@media(max-width:600px){.navbar .wordmark .brand-wordmark{font-size:21px}}

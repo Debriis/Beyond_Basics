@@ -6,6 +6,8 @@ This is an in-place redesign of the existing React/Vite app. The Express API, so
 
 ### Website themes
 
+The wordmark follows the supplied condensed white/red reference. `BrandWordmark` provides the same lettering in the navbar, mobile menu and admin sidebar; the homepage and footer use the same brand colour roles. `BEYOND` is white (`#f5f5f5`) on dark surfaces and charcoal (`#171717`) in light mode. `BASIC` stays red, using `#ff1616` on dark surfaces and the deeper `#c90000` on light surfaces for readable contrast at small logo sizes. These roles switch through the existing theme control and persistence. Product photographs and artwork retain their authored colours.
+
 The navbar sun/moon control switches every route between dark and light. Semantic roles live in `src/theme.css`; UI styles use those roles for surfaces, text, controls, borders and status feedback. Dark retains the black studio presentation. Light uses warm ivory `#f7f5ef`, white elevated surfaces, charcoal text and dark actions. Actual photographs, card materials and the illustrated phone keep their original colours.
 
 The shared ThemeProvider persists `bb-theme`, migrates the previous order-panel preference, synchronizes open tabs and updates the browser theme colour. A small head script applies the preference before the first paint. Dark is the default when no preference exists or storage is unavailable. CAPTCHA is recreated in the selected theme without bypassing verification. The former order-only switch is removed.

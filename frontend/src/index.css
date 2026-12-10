@@ -176,12 +176,6 @@ svg{
   white-space:nowrap;
 }
 
-.wordmark>span{
-  font-size:.6rem;
-  vertical-align:top;
-  margin-left:3px;
-}
-
 .navbar{
   position:sticky;
   top:0;
