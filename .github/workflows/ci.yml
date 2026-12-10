@@ -26,7 +26,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Keep development fixtures and portraits out of the build
-        run: node -e "const fs=require('node:fs'); for(const p of ['dist/qa','dist/models/study','dist/images/hero']) if(fs.existsSync(p)) throw new Error('Development asset in production output: '+p)"
+        run: |
+          node -e "const fs=require('node:fs'); for(const p of ['dist/qa','dist/models/study','dist/images/hero']) if(fs.existsSync(p)) throw new Error('Development asset in production output: '+p)"
   backend:
     runs-on: ubuntu-latest
     services:
