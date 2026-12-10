@@ -24,6 +24,8 @@ The new Services section describes capabilities already represented in the catal
 
 ## Motion and performance
 
+Theme switching uses a 580ms circular snapshot reveal from the activating toggle's centre. The new theme is always the upper layer, so both dark-to-light and light-to-dark expand outward with the same movement. The radius reaches the furthest viewport corner without moving the document or changing scroll position. Existing colour transitions are suppressed only while snapshots are active; rapid toggles cancel the preceding reveal, and cross-tab updates stay immediate. Reduced motion, hidden documents, unsupported browsers and rejected snapshots use an instant theme change. The existing saved preference and cross-tab synchronization remain in place.
+
 GSAP handles masked hero text, the chrome orbit, product reveals, the manifesto, service entrances, delivery parallax, the business counter, and footer typography. Hero pointer movement and magnetic CTAs are restricted to a fine desktop pointer. The orbit pauses outside the hero. Native scrolling is retained on phones/tablets; Lenis runs only on desktop and pauses while a dialog is open. CSS handles button/card interactions and price changes, avoiding the former Motion bundle for a single price fade.
 
 Reduced motion is handled by GSAP media contexts and a CSS override. Media changes and unmounting clean up animation contexts, listeners, observers, and Lenis. The NFC demonstration is explicitly controlled by mobile users. Desktop scroll choreography yields to manual replay/reset so scrolling cannot undo a reset.

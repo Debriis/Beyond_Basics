@@ -29,6 +29,21 @@ html{scrollbar-color:var(--border-strong) var(--bg)}
 .theme-toggle{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--text)}
 .theme-toggle:hover{background:var(--surface-raised)}
 .theme-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+/* The new theme always expands over the old one, in both directions. */
+:root[data-theme-reveal] *,
+:root[data-theme-reveal] *::before,
+:root[data-theme-reveal] *::after{transition:none!important}
+:root[data-theme-reveal]::view-transition-group(root){animation:none}
+:root[data-theme-reveal]::view-transition-old(root),
+:root[data-theme-reveal]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+:root[data-theme-reveal]::view-transition-old(root){z-index:1}
+:root[data-theme-reveal]::view-transition-new(root){z-index:2}
+:root[data-theme-reveal]::view-transition{pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme-reveal]::view-transition-group(root),
+  :root[data-theme-reveal]::view-transition-old(root),
+  :root[data-theme-reveal]::view-transition-new(root){animation:none!important}
+}
 .navbar .nav-links{margin-left:auto}
 .navbar>.theme-toggle{margin-left:auto}
 .navbar>.mobile-cart{margin-left:0}
