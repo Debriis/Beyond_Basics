@@ -3,7 +3,8 @@ import {QueryClientProvider} from '@tanstack/react-query'
 import {queryClient} from '../src/services/queryClient'
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {BrowserRouter} from 'react-router-dom'
+import {BrowserRouter,Routes,Route} from 'react-router-dom'
+import {AdminLayout} from '../src/pages/admin/AdminLayout'
 import {AxiosError} from 'axios'
 import {AdminPage} from '../src/pages/AdminPage'
 import {LoginPage} from '../src/pages/LoginPage'
@@ -64,7 +65,7 @@ export function WorkspacePreview(){
  return <BrowserRouter><QueryClientProvider client={queryClient}><ThemeProvider><AuthContext.Provider value={auth}>
   <header style={{padding:'15px 5%',background:'#eee9df',color:'#14231b',display:'flex',gap:20,flexWrap:'wrap',alignItems:'center',font:'14px/1.5 DM Sans,sans-serif'}}><strong>Development preview · synthetic orders · no real submissions</strong><a href="?view=admin">Admin</a><a href="?view=account">Customer account</a><a href="?view=denied">Access denied</a><button onClick={()=>{offline=!offline;setUnavailable(offline)}}>{unavailable?'Restore test connection':'Simulate connection failure'}</button><button onClick={()=>{orders[0].version++;orders[0].status='accepted'}}>Simulate concurrent update</button></header>
   <ThemeToggle/>
-  {mode==='login'?<LoginPage/>:mode==='account'?<AccountPage/>:<RequireAuth admin><AdminPage/></RequireAuth>}
+  {mode==='login'?<LoginPage/>:mode==='account'?<AccountPage/>:<Routes><Route element={<RequireAuth admin><AdminLayout/></RequireAuth>}><Route path="*" element={<AdminPage/>}/></Route></Routes>}
  </AuthContext.Provider></ThemeProvider></QueryClientProvider></BrowserRouter>
 }
 createRoot(document.getElementById('root')).render(<WorkspacePreview/>)

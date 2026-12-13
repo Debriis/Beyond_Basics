@@ -45,13 +45,13 @@ export function ManageOrder({ order, onUpdated, onRefresh }: {
       {order.customer.email && <a className="workspace-button secondary" href={`mailto:${encodeURIComponent(order.customer.email)}`}>Email customer</a>}
     </div>
     {nextStatuses[order.status].length ? <form className="workspace-form admin-update" onSubmit={update}>
-      <h3>Move this order forward</h3>
+
       <label>Next status<select value={status} disabled={busy} onChange={event => setStatus(event.target.value as OrderStatus)}>{nextStatuses[order.status].map(value => <option key={value} value={value}>{statusLabel[value]}</option>)}</select></label>
-      <label>Update for the customer (optional)<textarea value={note} disabled={busy} onChange={event => setNote(event.target.value)} maxLength={1000} rows={3} placeholder="Artwork approved, production progress or collection details…"/></label>
+      <label>Update for the customer (optional)<textarea value={note} disabled={busy} onChange={event => setNote(event.target.value)} maxLength={1000} rows={3}/></label>
       <p className="workspace-muted">This note appears in the customer’s account.</p>
       {error && <div role="alert" className="workspace-error"><p>{error}</p>{conflict && <button type="button" className="workspace-text-button" onClick={onRefresh}>Load the latest order</button>}</div>}
       <button className="workspace-button" disabled={busy || conflict}>{busy ? 'Saving update…' : `Save as ${statusLabel[status].toLowerCase()}`}</button>
-    </form> : <p className="workspace-feedback">This order is {statusLabel[order.status].toLowerCase()}.</p>}
+    </form> : null}
     <section className="order-history" aria-label="Order history"><h3>Order history</h3>
       <div><strong>Request received</strong><p>{new Date(order.created_at).toLocaleString('en-IN')}</p></div>
       {query.isError&&<ErrorState message={apiError(query.error)} retry={()=>void query.refetch()}/>}

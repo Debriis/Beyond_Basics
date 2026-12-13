@@ -17,5 +17,6 @@ export function RefreshState({ fetching, paused, updatedAt }: { fetching: boolea
   return <span className="data-refresh" role="status" aria-live="polite">{paused ? <><WifiOff size={15} aria-hidden="true"/>Offline · reconnect to refresh</> : fetching ? 'Updating…' : updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}` : ''}</span>
 }
 export function Pagination({ page, total, size = 25, busy, onPage, label }: { page: number; total: number; size?: number; busy?: boolean; onPage: (page:number)=>void; label: string }) {
+  if (page === 1 && total <= size) return null
   return <nav className="admin-pagination" aria-label={label}><button disabled={busy||page<=1} onClick={()=>onPage(page-1)}>Previous</button><span>Page {page} of {Math.max(1,Math.ceil(total/size))}</span><button disabled={busy||page*size>=total} onClick={()=>onPage(page+1)}>Next</button></nav>
 }
