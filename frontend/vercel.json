@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build:production",
+  "functions": { "api/catalog.ts": { "maxDuration": 75 } },
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },
@@ -11,6 +12,6 @@
     { "source": "/(admin|account|login|checkout)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
   ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

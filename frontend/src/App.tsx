@@ -7,7 +7,8 @@ import { Footer } from './components/layout/Footer'
 import { HomePage } from './pages/HomePage'
 import { ProductsPage, ProductDetailPage } from './pages/ProductsPage'
 import { StudioPage, InquiryPage, FAQPage, WorkPage, ServicesPage, ExperiencePage, NotFoundPage } from './pages/InformationPages'
-import { loadCatalog } from './services/api'
+import { loadCatalog, loadCatalogSnapshot } from './services/api'
+import { catalogNeedsOrigin } from './utils/catalogDelivery'
 import { CartProvider } from './context/CartContext'
 import { CartPage, CheckoutPage, BulkOrderPage } from './pages/OrderPages'
 import { usePageMotion } from './hooks/usePageMotion'
@@ -32,8 +33,10 @@ const PeopleManager=lazy(()=>import('./pages/admin/PeopleManager').then(m=>({def
 function Site() {
   const location = useLocation()
   const adminSurface=location.pathname==='/admin'||location.pathname.startsWith('/admin/')
+  const allowSnapshot=import.meta.env.PROD&&!adminSurface&&!catalogNeedsOrigin()
+  const snapshot=useQuery({queryKey:queryKeys.catalogSnapshot,queryFn:({signal})=>loadCatalogSnapshot(signal),staleTime:Infinity,gcTime:600_000,retry:false,enabled:allowSnapshot})
   const catalog=useQuery({queryKey:queryKeys.catalog,queryFn:({signal})=>loadCatalog(signal),staleTime:30_000,gcTime:600_000,enabled:!adminSurface})
-  const data=catalog.data||null,error=catalog.isError
+  const data=catalog.data||(allowSnapshot?snapshot.data:null)||null,error=!data&&catalog.isError&&(!allowSnapshot||snapshot.isError)
   const PageContainer=adminSurface?'div':'main'
   const ready=Boolean(data)
   usePageMotion(location.pathname, ready)

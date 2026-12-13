@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "check:production": "node --experimental-strip-types tools/check-production.mjs",
-    "build:production": "npm run check:production && npm run build",
+    "snapshot:catalog": "node --experimental-strip-types tools/snapshot-catalog.mjs",
+    "build:production": "npm run check:production && npm run snapshot:catalog && npm run build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
